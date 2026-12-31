@@ -1,7 +1,7 @@
 // Keeps every file of the trainer on this device, so it opens with no network.
 // A new version of the site has a new VERSION: it is fetched in the background and used from the next visit.
 
-const VERSION = 'b6e33c4f1780';
+const VERSION = 'fe4ad07d3241';
 const CACHE = `chess-trainer-${VERSION}`;
 const FILES = [
   "./",
