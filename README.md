@@ -5,7 +5,7 @@ A free chess coach in the browser. It teaches by asking: bots from 250 to full s
 
 **Open it: https://nourv2.github.io/chess-trainer/**
 
-- No account, no ads. Progress stays in your own browser.
+- No account needed, no ads. Progress stays in your own browser; sign in only if you want it on other devices.
 - Works offline: on an iPhone open it in Safari, tap Share, then Add to Home Screen. Open it once online first.
 - Move your progress to another device: Settings, "Your save", copy and paste.
 

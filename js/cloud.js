@@ -61,11 +61,12 @@ export async function openCloud() {
   return {
     user: fbUser ? { uid, email: fbUser.email || '', name: fbUser.displayName || '' } : null,
     needEmail, linkError, arrived,
-    // Google: a window where the browser allows one, otherwise the whole page goes there and comes back.
+    // Google: a window. Where windows do not exist, the whole page goes there and comes back. A window that was only
+    // blocked is reported instead: Safari loses the sign-in on the way back when the page goes there itself.
     async signInGoogle() {
       const provider = new A.GoogleAuthProvider();
       try { await A.signInWithPopup(auth, provider); } catch (e) {
-        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) { await A.signInWithRedirect(auth, provider); return; }
+        if (e && e.code === 'auth/operation-not-supported-in-this-environment') { await A.signInWithRedirect(auth, provider); return; }
         throw e;
       }
     },

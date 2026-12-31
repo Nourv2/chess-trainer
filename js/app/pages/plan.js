@@ -8,6 +8,7 @@ import { $, el } from '../core/util.js';
 import { bandCard, checkupCard, levelCard, nextCardOf } from '../learn/checkup.js';
 import { courseCard } from '../learn/course-run.js';
 import { nextStep } from '../learn/next-step.js';
+import { accountsOn } from './account.js';
 import { realGamesCard, statsCard } from './games.js';
 import { homeBlocks, noticedCard, pageHead, recentGames } from './home.js';
 import { allPassedCard, drillsCard, stageCards, todayCard, wordsCard } from './learn.js';
@@ -45,7 +46,7 @@ export function renderPlan() {
     ['progress', progressBlocks, true],
 
     ['settings', () => pageHead(T('Settings'), T('How the coach behaves, how the board looks, and where your progress is kept.')), true],
-    !$('account-btn').hidden && ['settings', accountCard, true],
+    accountsOn() && ['settings', accountCard, true],
     ['settings', lookCard, true],
     ['settings', saveCard],
     ['settings', coachSettingsCard],

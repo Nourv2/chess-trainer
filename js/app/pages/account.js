@@ -18,10 +18,11 @@ async function loadCloud() {
   return app.cloud;
 }
 
+export const accountsOn = () => (STANDALONE || Boolean(globalThis.__cloudForTest)) && cloudConfigured();
 export function refreshAccount() {
   const b = $('account-btn');
   if (!b) return;
-  const on = (STANDALONE || Boolean(globalThis.__cloudForTest)) && cloudConfigured();
+  const on = accountsOn();
   b.hidden = !on;
   if (!on) return;
   const u = app.store && app.store.account;
@@ -86,10 +87,13 @@ export function accountPanel(note = '', finishing = false) {
       try { const c = await loadCloud(); await c.finishLink(email.value.trim(), pasted.value.trim()); entered(); } catch (e) { fail(e); }
     }));
     if (!finishing) {
-      sheet.append(button(T('Continue with Google'), 'primary', async () => {
+      const google = button(T('Continue with Google'), 'primary', async () => {
         busy(true); tell2(T('Opening Google...'));
-        try { const c = await loadCloud(); await c.signInGoogle(); entered(); } catch (e) { fail(e); }
-      }));
+        try { await (app.cloud || await loadCloud()).signInGoogle(); entered(); } catch (e) { fail(e); }
+      });
+      sheet.append(google);
+      // Safari opens Google's window only straight after the tap, so the account service is fetched now, not then.
+      if (!app.cloud) { google.disabled = true; loadCloud().catch(() => {}).finally(() => { google.disabled = false; }); }
       sheet.append(el('p', 'tiny', T('Or get a sign-in link by email. No password.')));
     }
     const send = button(T('Send me a link'), 'small', async () => {
