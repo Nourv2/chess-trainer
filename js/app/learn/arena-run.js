@@ -6,6 +6,7 @@ import * as Coach from '../../coach.js';
 import { L as W, t as T } from '../../i18n.js';
 import { Chess } from '../../lib.js';
 import * as Plan from '../../plan.js';
+import * as Progress from '../../progress.js';
 import * as Show from '../../show.js';
 import { setStatus, syncBoard } from '../board/board.js';
 import { legalLine, lineToShow, tell } from '../board/demo.js';
@@ -113,7 +114,7 @@ export function arenaScore(r, ok) {
   if (!ok) r.missed.push(p);
   if (r.source === 'again') { if (ok) r.right += 1; return; }
   Arena.markSeen(app.data.profile, p.id);
-  if (r.source === 'rated') { r.gain = Arena.rate(app.data.profile, p, ok, r.tags ? 0.5 : 1); setStatus(T`Your rating: ${Arena.state(app.data.profile).r}`); }
+  if (r.source === 'rated') { r.gain = Arena.rate(app.data.profile, p, ok, r.tags ? 0.5 : 1); Progress.remember(app.data.profile, [], Arena.state(app.data.profile).r); setStatus(T`Your rating: ${Arena.state(app.data.profile).r}`); }
   if (ok) r.right += 1;
   Plan.today(app.data.profile).puzzles += 1;
   app.store.save('profile');

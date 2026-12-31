@@ -1,11 +1,10 @@
-// Draws the page that is open: home, learn, games or settings. Only the cards of that page are made.
+// Draws the page that is open: home, learn, games, progress or settings. Only the cards of that page are made.
 
 import * as Course from '../../course.js';
 import { t as T } from '../../i18n.js';
 import * as Plan from '../../plan.js';
 import { app } from '../core/state.js';
 import { $, el } from '../core/util.js';
-import { pastErrors } from '../health.js';
 import { bandCard, checkupCard, levelCard, nextCardOf } from '../learn/checkup.js';
 import { courseCard } from '../learn/course-run.js';
 import { nextStep } from '../learn/next-step.js';
@@ -13,6 +12,7 @@ import { realGamesCard, statsCard } from './games.js';
 import { homeBlocks, noticedCard, pageHead, recentGames } from './home.js';
 import { allPassedCard, drillsCard, stageCards, todayCard, wordsCard } from './learn.js';
 import { lookCard } from './look.js';
+import { progressBlocks } from './progress.js';
 import { saveCard } from './save-card.js';
 import { aboutLine, accountCard, coachSettingsCard, legalLinks, problemCard } from './settings.js';
 
@@ -42,12 +42,14 @@ export function renderPlan() {
     ['games', realGamesCard],
     ['games', statsCard],
 
+    ['progress', progressBlocks, true],
+
     ['settings', () => pageHead(T('Settings'), T('How the coach behaves, how the board looks, and where your progress is kept.')), true],
     !$('account-btn').hidden && ['settings', accountCard, true],
     ['settings', lookCard, true],
     ['settings', saveCard],
     ['settings', coachSettingsCard],
-    pastErrors().length > 0 && ['settings', problemCard],
+    ['settings', problemCard],
     ['settings', aboutLine],
     document.documentElement.dataset.site === 'public' && ['settings', legalLinks],
   ];

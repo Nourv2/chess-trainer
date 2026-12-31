@@ -21,6 +21,7 @@ import { oppLabel } from '../game/loop.js';
 import { gameAgain } from '../game/replay.js';
 import { arenaNext, arenaScore, bankRush, rushMiss } from './arena-run.js';
 import { coursePassed, stepsPassed } from './course-run.js';
+import { dailyDone, dailyOver, dailyRest } from './daily.js';
 import { famousFound, famousPlay, famousRun } from './famous.js';
 import { finishLesson } from './lesson.js';
 import { nextStep, runNextStep } from './next-step.js';
@@ -258,6 +259,7 @@ export function exitReview(finished) {
   bankRush(was);
   document.body.classList.remove('rushing'); $('rush-panel').hidden = true;
   if (app.opening && app.opening.warm) { Course.state(app.data.profile).warm.line = true; app.store.save('profile'); } // stopped: not asked again today
+  const over = finished && was ? dailyDone('set') : false; if (!finished) dailyRest();
   app.review = null; app.opening = null;
   setMode('game');
   location.hash = 'play';
@@ -291,6 +293,7 @@ export function exitReview(finished) {
     lines.push(was.missed && was.missed.length ? T`Not solid any more: ${[...new Set(was.missed)].join(', ')}. ${was.missed.length === 1 ? T('It comes') : T('They come')} back tomorrow.` : finished ? T('Everything you were asked is still there. Each idea now waits longer before it comes back.') : '');
   }
   if (finished && was && was.source === 'deck') lines.push(T('Those positions come back on a schedule: tomorrow, then 3, 7, 16 and 35 days apart while you keep getting them right.'));
+  if (over) lines.push(dailyOver());
   if (playing) lines.push(T('Your game is where you left it.'));
   say({
     tone: was && was.passed ? 'good' : 'info',

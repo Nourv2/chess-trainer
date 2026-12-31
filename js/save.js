@@ -46,7 +46,7 @@ export async function pack(save) {
 const isObj = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
 // The learner's record with every field in the shape the trainer expects. A field that is something else (a damaged
 // copy, a text edited by hand) is dropped, and the trainer starts that part afresh instead of failing on it.
-const OBJ = ['settings', 'famous', 'reviews', 'drills', 'course', 'path', 'openings', 'puzzles', 'lessons', 'skills', 'today', 'focusTheme', 'deep', 'arena', 'learn'];
+const OBJ = ['settings', 'famous', 'reviews', 'drills', 'course', 'path', 'openings', 'puzzles', 'lessons', 'skills', 'today', 'focusTheme', 'deep', 'arena', 'learn', 'weeks', 'punish', 'daily'];
 const INNER = {
   course: { obj: ['passed', 'recent', 'skip', 'minis', 'openings', 'review', 'warm', 'lineSeen', 'planSeen', 'deep'], arr: [] },
   path: { obj: ['done', 'seen'], arr: ['checks', 'log'] },
@@ -55,7 +55,7 @@ const INNER = {
 export function tidyProfile(p) {
   if (!isObj(p)) return { settings: {} };
   for (const k of OBJ) if (k in p && !isObj(p[k])) delete p[k];
-  for (const k of ['notes', 'chat']) if (k in p && !Array.isArray(p[k])) delete p[k];
+  for (const k of ['notes', 'chat', 'ratings']) if (k in p && !Array.isArray(p[k])) delete p[k];
   for (const k of ['level', 'color', 'lastColor', 'lastStyle']) if (k in p && p[k] !== null && typeof p[k] !== 'string') delete p[k];
   for (const [k, { obj, arr }] of Object.entries(INNER)) {
     if (!p[k]) continue;

@@ -5,7 +5,7 @@ import { t as T } from '../../i18n.js';
 import { pingKey } from '../coach/log.js';
 import { app } from '../core/state.js';
 import { $, STANDALONE, el } from '../core/util.js';
-import { problemReport } from '../health.js';
+import { pastErrors, problemReport } from '../health.js';
 import { accountPanel } from './account.js';
 import { applyLook } from './look.js';
 import { backupProgress, restoreProgress } from './save-card.js';
@@ -95,13 +95,24 @@ export function accountCard() {
   return acct;
 }
 
-// Only when something has gone wrong on this device.
+// Something is wrong or could be better: a new issue on the site's GitHub page with the technical details filled in.
+// He reads it there and sends it himself. A copy without such a page copies the same details instead.
 export function problemCard() {
   const card = el('div', 'card'); card.id = 'problem-card';
-  card.append(el('h3', '', T('Something went wrong earlier')), el('p', '', T('The trainer noted an error on this device. Copy the report and send it to whoever looks after this trainer. It holds no games and no personal progress.')));
-  const b = el('button', 'small', T('Copy the problem report'));
-  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(problemReport()); b.textContent = T('Copied'); } catch { const t = el('textarea', 'save-code', problemReport()); t.readOnly = true; b.replaceWith(t); t.select(); } });
-  card.append(b);
+  const repo = (window.SITE_CONFIG && window.SITE_CONFIG.repo) || ''; const online = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(repo);
+  card.append(el('h3', '', pastErrors().length ? T('Something went wrong earlier') : T('Report a problem')));
+  card.append(el('p', '', online ? T('Opens a form on GitHub with the technical details filled in. You see it all before you send it, and it is public. You need a free GitHub account. It holds no games and no personal progress.')
+    : T('Copy the report and send it to whoever looks after this trainer. It holds no games and no personal progress.')));
+  const row = el('div', 'row');
+  const text = () => `${T('What happened, and what did you expect?')}\n\n\n${T('Technical details')}:\n\n\`\`\`json\n${problemReport().slice(0, 3500)}\n\`\`\`\n`;
+  if (online) {
+    const a = el('button', 'accent', T('Report a problem')); a.id = 'problem-link';
+    a.addEventListener('click', () => window.open(`${repo}/issues/new?title=${encodeURIComponent(T('Problem: '))}&body=${encodeURIComponent(text())}`, '_blank', 'noopener'));
+    row.append(a);
+  }
+  const b = el('button', online ? '' : 'accent', T('Copy the problem report')); b.id = 'problem-copy';
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text()); b.textContent = T('Copied'); } catch { const t = el('textarea', 'save-code', text()); t.readOnly = true; b.replaceWith(t); t.select(); } });
+  row.append(b); card.append(row);
   return card;
 }
 

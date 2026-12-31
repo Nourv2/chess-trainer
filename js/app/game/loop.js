@@ -50,12 +50,12 @@ export function newGame({ botIndex, color, drill, hold, free, style, clock, mini
   setMode('game');
   app.review = null; app.replay = null;
   const bot = drill ? (drill.bot != null ? BOTS[drill.bot] : FULL_STRENGTH) : rival ? { name: rival.name, elo: 0, person: true } : BOTS[botIndex];
-  const human = drill ? 'w' : color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
+  const human = drill ? drill.human || 'w' : color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
   const chess = drill ? new Chess(drill.fen) : new Chess();
   app.game = {
     chess, startFen: chess.fen(), human, bot, botIndex, drill: drill || null, free: Boolean(free) && !drill, mini: !drill && mini ? mini : null,
     records: [], oppMoves: [], over: false, busy: false, pre: null,
-    hintRung: 0, ladder: null, nudged: false, changedAsked: false, turnStart: 0,
+    hintRung: 0, ladder: null, nudged: false, changedAsked: false, turnMs: 0, forced: (drill && drill.first) || null, // forced: their next move, decided beforehand
     counters: { hints: 0, reveals: 0, takebacks: 0, guardStops: 0, freeOffered: 0, freeTaken: 0, mate1Offered: 0, mate1Taken: 0, asked: 0, askedRight: 0 },
     peakWin: 50, t0: Date.now(), justResumed: false, nullAsked: 0, lastAskedTurn: -9,
     style: !drill && style === 'tricky' ? 'tricky' : 'steady', thinking: false, paused: false, rival: !drill && rival ? rival : null,
@@ -71,7 +71,8 @@ export function newGame({ botIndex, color, drill, hold, free, style, clock, mini
   renderMoves();
   renderClock();
   if (!hold) sound('start');
-  if (drill) {
+  if (drill && drill.say) say(drill.say);
+  else if (drill) {
     say({
       title: drill.title,
       lines: [drill.group === 'convert' ? T`Win this game in ${drill.limit} moves or fewer. Your opponent is ${bot.name} (${bot.elo}), a strong defender.` : T`Deliver checkmate in ${drill.limit} moves or fewer, against perfect defence. Take-backs are allowed while you practise; it counts once you do it without one.`, drill.tip],
@@ -116,7 +117,7 @@ export const hintBudget = () => Plan.HINT_BUDGET[Math.min(app.data.profile.stage
 export function startHumanTurn(g) {
   g.busy = false;
   g.hintRung = 0; g.ladder = null; g.nudged = false; g.changedAsked = false;
-  g.turnStart = Date.now();
+  g.turnMs = 0;
   app.pinged = [];
   g.pre = analyse(g.chess.fen());
   g.pre.catch(() => {});
@@ -147,7 +148,7 @@ async function coachAsks(g) {
   setShapes([{ orig: o.from, dest: o.to, brush: 'paleBlue' }], []);
   const res = await boardQuestion({ title: q.title, lines: [q.prompt], answers: q.answers, nudge: q.nudge, allowNothing: true });
   if (g !== app.game || g.over) return;
-  if (app.mode !== 'game') { g.busy = false; g.turnStart = Date.now(); return; } // he went to something else
+  if (app.mode !== 'game') { g.busy = false; return; } // he went to something else
   if (!res.skipped) {
     g.counters.asked += 1;
     if (res.first) g.counters.askedRight += 1;
@@ -163,7 +164,6 @@ async function coachAsks(g) {
   });
   g.changedAsked = true;
   g.busy = false;
-  g.turnStart = Date.now();
   setStatus(T('Your move'));
   syncBoard();
 }
@@ -174,6 +174,7 @@ export async function onGameMove(mv) {
   if (!g || g.over || g.busy || g.chess.turn() !== g.human) { syncBoard(); return; }
   const fenBefore = g.chess.fen();
   const sansBefore = g.chess.history();
+  const ms = g.turnMs;
   let m;
   try { m = g.chess.move(mv); } catch { syncBoard(); return; }
   moveSound(m);
@@ -187,13 +188,13 @@ export async function onGameMove(mv) {
   syncBoard(); renderMoves();
   setStatus(g.rival ? T`Turn: ${g.rival.name}` : g.free ? T`${g.bot.name} is thinking` : T('Checking your move'));
   if (g.rival) { // nobody waits for the coach in a game between two people: his verdicts are for afterwards
-    g.judging = judge(g, fenBefore, m).then((r) => { if (r) g.records.push(r); }, () => {});
+    g.judging = judge(g, fenBefore, m).then((r) => { if (r) { r.ms = ms; g.records.push(r); } }, () => {});
     afterHumanMove(g);
     return;
   }
   const rec = await judge(g, fenBefore, m);
   if (g !== app.game || g.over) return;
-  if (rec) { g.records.push(rec); renderMoves(); if (!g.free) showVerdict(rec); refreshQuick(); }
+  if (rec) { rec.ms = ms; g.records.push(rec); renderMoves(); if (!g.free) showVerdict(rec); refreshQuick(); }
   if (rec && g.mini) miniJudge(g, rec, shouldGuard(g, rec));
   if (rec && shouldGuard(g, rec)) { guardPrompt(g, rec); return; }
   // A blunder that was not stopped beforehand is explained at once (never in free play, where he asks first).
@@ -203,7 +204,7 @@ export async function onGameMove(mv) {
 
 export function afterHumanMove(g) {
   if (g.chess.isGameOver()) { endGame(g); return; }
-  if (g.drill && g.chess.history().filter((_, i) => i % 2 === 0).length >= g.drill.limit) { endGame(g, { outOfMoves: true }); return; }
+  if (g.drill && g.chess.history({ verbose: true }).filter((x) => x.color === g.human).length >= g.drill.limit) { endGame(g, { outOfMoves: true }); return; }
   if (g.mini && g.chess.history({ verbose: true }).filter((x) => x.color === g.human).length >= g.mini.cap) { endGame(g, { capped: true }); return; }
   botTurn(g);
 }
@@ -221,7 +222,7 @@ export async function botTurn(g) {
   if (book) {
     try { const b = new Chess(fen).move(book); uci = b.from + b.to + (b.promotion || ''); } catch { uci = null; }
   }
-  if (g.forced) { uci = g.forced; g.forced = null; } // set only by the page's own checks
+  if (g.forced) { uci = g.forced; g.forced = null; }
   if (!uci && g.rival) {
     // Another person: the move comes from the board (same device) or over the connection (a friend elsewhere).
     while (!uci) {

@@ -4,7 +4,9 @@ import * as Outside from '../../chesscom.js';
 import * as Coach from '../../coach.js';
 import { L as W, t as T } from '../../i18n.js';
 import { Chess } from '../../lib.js';
+import * as Progress from '../../progress.js';
 import * as Teach from '../../teach.js';
+import * as Timing from '../../timing.js';
 import { markHighlights, rememberGame } from '../coach/game-talk.js';
 import { TALK_HINT, lock, say } from '../coach/log.js';
 import { app } from '../core/state.js';
@@ -52,7 +54,7 @@ export async function importGame(text, human, opts = {}) {
   const line = box.querySelector('p');
   const row = box.row;
   const chess = new Chess(parsed.startFen);
-  const recs = [];
+  const recs = []; const spent = Timing.spentPerMove(text, parsed.moves.length);
   const counters = { hints: 0, reveals: 0, takebacks: 0, guardStops: 0, freeOffered: 0, freeTaken: 0, mate1Offered: 0, mate1Taken: 0, asked: 0, askedRight: 0 };
   let peakWin = 50; let done = 0;
   for (let i = 0; i < parsed.moves.length; i++) {
@@ -67,7 +69,7 @@ export async function importGame(text, human, opts = {}) {
     let pre = null;
     try { pre = await analyse(fenBefore, 400); } catch { pre = null; }
     const rec = pre ? await judgeAt(fenBefore, m, i + 1, pre, counters) : null;
-    if (rec) { recs.push(rec); peakWin = Math.max(peakWin, rec.winBefore); }
+    if (rec) { if (spent && Number.isFinite(spent[i])) rec.ms = spent[i]; recs.push(rec); peakWin = Math.max(peakWin, rec.winBefore); }
   }
   const deep = await deepCheck(recs, (i, n, r) => { line.textContent = T`Second look, ${i + 1} of ${n}: move ${Math.ceil(r.ply / 2)}, ${r.san}.`; return app.importing === me; });
   if (app.importing === me) await markHighlights(recs, (i, n, r) => { line.textContent = T`Checking your best moments: move ${Math.ceil(r.ply / 2)}, ${r.san}.`; return app.importing === me; });
@@ -86,6 +88,8 @@ export async function importGame(text, human, opts = {}) {
     kind: 'import', recs, chess, startFen: parsed.startFen, human, botElo: 0, botName: oppName, result, how, counters, peakWin, imported: true,
   });
   game.sig = sig;
+  const { elo, date, time } = parsed.headers; const d = /^(\d{4})\.(\d\d)\.(\d\d)$/.exec(date);
+  if (d) Progress.noteRating(app.data.profile, Date.parse(`${d[1]}-${d[2]}-${d[3]}T${/^\d\d:\d\d:\d\d$/.test(time) ? time : '12:00:00'}Z`), elo[human]);
   app.store.save('profile', 'games', 'deck');
   rememberGame(game, detail, recs, null);
   if (opts.batch) return { game, cards, recs, counters, result, oppName, moves: Math.ceil(chess.history().length / 2), review };

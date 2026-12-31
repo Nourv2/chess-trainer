@@ -24,10 +24,10 @@ export function renderClock() {
   }
 }
 
-// Whose clock is running right now, or null. It stops whenever the coach has the floor,
+// Whose time is running right now, or null. It stops whenever the coach has the floor,
 // while a line is being shown, and when the board is not on screen.
 function runningSide(g) {
-  if (!g || !g.clock || g.over || g.paused || app.asking || app.demo) return null;
+  if (!g || g.over || g.paused || app.asking || app.demo) return null;
   if (app.mode !== 'game' || $('view-board').hidden || document.hidden || !$('modal').hidden || !$('import-modal').hidden) return null;
   if (!g.chess.history().length && g.chess.turn() === g.human) return null; // it starts with the first move
   const turn = g.chess.turn();
@@ -37,8 +37,13 @@ function runningSide(g) {
 
 export function tickClock() {
   const g = app.game;
-  if (!g || !g.clock) return;
+  if (!g) return;
   const now = Date.now();
+  // How long he has been thinking about this move, clock or no clock, by the same rules.
+  const since = g.tick ? Math.min(1000, now - g.tick) : 0;
+  g.tick = now;
+  if (runningSide(g) === g.human) g.turnMs = (g.turnMs || 0) + since;
+  if (!g.clock) return;
   const dt = g.clock.last ? Math.min(1000, now - g.clock.last) : 0;
   g.clock.last = now;
   const sideNow = runningSide(g);

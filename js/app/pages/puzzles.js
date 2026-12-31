@@ -2,11 +2,13 @@
 
 import { t as T } from '../../i18n.js';
 import * as Plan from '../../plan.js';
+import * as Playout from '../../playout.js';
 import { PUZZLES, THEMES } from '../../puzzles.js';
 import * as Teach from '../../teach.js';
 import { app } from '../core/state.js';
 import { $, el } from '../core/util.js';
 import { arenaCards } from '../learn/arena-run.js';
+import { punishCard, startPlayout } from '../learn/playout-run.js';
 import { startPuzzles, startTheme } from '../learn/review.js';
 import { pageHead } from './home.js';
 
@@ -31,13 +33,16 @@ export function renderPuzzles() {
     const ownRow = el('div', 'row');
     const ownGo = el('button', '', dueNow ? T('Practise them') : T('Practise them anyway'));
     ownGo.addEventListener('click', () => { location.hash = 'review'; });
-    ownRow.append(ownGo); own.append(ownRow);
+    const back = Playout.standing(app.data.deck.cards); const card = Playout.nextCard(app.data.deck.cards);
+    const play = el('button', 'accent', T('Win one back')); play.id = 'playout-go'; play.addEventListener('click', () => startPlayout(card));
+    ownRow.append(ownGo); if (card) ownRow.append(play);
+    own.append(ownRow, el('p', 'tiny', `${T('Win one back: play on from a position you got wrong, against a bot, until you win it.')} ${T`${back.won} of ${back.all} won back.`}`));
     view.append(own);
   }
   const fam = el('div', 'card'); const famGo = el('button', '', T('Open')); famGo.addEventListener('click', () => { location.hash = 'famous'; });
   const famRow = el('div', 'row'); famRow.append(famGo);
   fam.append(el('h3', '', T('Famous games')), el('p', '', T('Find the moves the masters found')), famRow);
-  view.append(fam, head);
+  view.append(punishCard(), fam, head);
   for (const stage of [1, 2, 3]) {
     const keys = Object.keys(THEMES).filter((k) => THEMES[k].stage === stage && PUZZLES.filter((p) => p.theme === k).length >= 3);
     if (!keys.length) continue;

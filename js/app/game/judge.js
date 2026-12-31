@@ -108,7 +108,7 @@ export async function judgeAt(fenBefore, m, ply, pre, counters) {
 
 export function shouldGuard(g, rec) {
   if (g.free) return false; // free play is never interrupted
-  if (!app.data.profile.settings.guard || (g.drill && g.drill.group !== 'convert') || !rec.diag || rec.tag === 'other') return false;
+  if (!app.data.profile.settings.guard || (g.drill && !['convert', 'task'].includes(g.drill.group)) || !rec.diag || rec.tag === 'other') return false;
   return rec.cls === 'blunder' || Coach.GIVEAWAYS.includes(rec.tag) || rec.tag === 'allowed_mate';
 }
 

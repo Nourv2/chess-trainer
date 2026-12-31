@@ -22,6 +22,7 @@ import { $, mateAgainst, mateFor, side } from '../core/util.js';
 import { analyse } from '../game/loop.js';
 import { bankRush, onArenaMove } from './arena-run.js';
 import { onFamousMove } from './famous.js';
+import { startPlayout } from './playout-run.js';
 import { askCard, finishCard, nextAction, nextCard, onTaskMove, revealAnswer } from './review-answer.js';
 import { refreshChrome, showView } from '../router.js';
 
@@ -260,6 +261,7 @@ export function answerActions(r, again) {
   return [
     { label: again ? T('Show it again') : T('Show me why'), fn: () => { showWhy(); } },
     ...(f && !f.mate ? [{ label: T('Play it out'), fn: () => { playOut(); } }] : []),
+    ...(r.source === 'deck' || r.source === 'postgame' ? [{ label: T('Play on against a bot'), fn: () => startPlayout(r.card) }] : []),
   ];
 }
 

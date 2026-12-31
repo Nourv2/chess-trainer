@@ -11,6 +11,7 @@ import { app } from '../core/state.js';
 import { el } from '../core/util.js';
 import { newGame } from '../game/loop.js';
 import { coursePassed, stepsPassed } from './course-run.js';
+import { endTask } from './playout-run.js';
 import { refreshChrome, showView } from '../router.js';
 
 // The mate played out on the board from the drill's starting position, both sides' best moves, so the method is seen before it is tried.
@@ -38,6 +39,7 @@ export async function watchDrill(g) {
 }
 
 export function endDrill(g, result, how) {
+  if (g.drill.group === 'task') { endTask(g, result, how); return; }
   const used = g.chess.history().filter((_, i) => i % 2 === 0).length;
   const won = result === 'win' && used <= g.drill.limit;
   const passed = won && !g.counters.takebacks;

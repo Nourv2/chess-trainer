@@ -13,6 +13,7 @@ import { app } from '../core/state.js';
 import { $, mateAgainst, side, sleep } from '../core/util.js';
 import { engineDown } from '../game/loop.js';
 import { exitReplay } from '../game/replay.js';
+import { dailyDone, dailyOver } from '../learn/daily.js';
 import { setMode } from '../learn/review.js';
 import { stageDone } from './page.js';
 import { noteDay } from '../pages/home.js';
@@ -213,8 +214,9 @@ function depthOver(o) {
   stageDone(); setStatus(T('Run finished'));
   sound(d.asked && d.right === d.asked ? 'right' : 'move');
   document.body.classList.add('settled');
+  const over = dailyDone('opening');
   const left = d.under && !Depth.target(d.tree, st, () => 0.5, d.under);
   say({ tone: d.right === d.asked && !d.lost ? 'good' : 'info', title: T`${d.right} of ${d.asked} right at once`,
-    lines: [T`You have met ${c.met} of ${c.all} positions and know ${c.known}. Two times right in a row counts as known.`, ready >= 0.01 ? T`Ready for ${Math.round(ready * 100)} in 100 games up to move four.` : ''],
+    lines: [T`You have met ${c.met} of ${c.all} positions and know ${c.known}. Two times right in a row counts as known.`, ready >= 0.01 ? T`Ready for ${Math.round(ready * 100)} in 100 games up to move four.` : '', over ? dailyOver() : ''],
     actions: [left ? null : { label: T('Next run'), primary: true, fn: () => nextDepthRun(o) }, { label: T('Back to this opening'), primary: Boolean(left), fn: () => { location.hash = `opening-${o.op.id}`; } }].filter(Boolean) });
 }

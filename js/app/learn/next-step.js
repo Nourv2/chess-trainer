@@ -12,6 +12,7 @@ import { newGame } from '../game/loop.js';
 import { exitReplay } from '../game/replay.js';
 import { runCheckup } from './checkup.js';
 import { courseLabel, runCourse, runWarmup } from './course-run.js';
+import { dailyStep } from './daily.js';
 import { startLesson } from './lesson.js';
 import { exitReview } from './review-answer.js';
 import { startPuzzleSet, startReview } from './review.js';
@@ -28,6 +29,8 @@ export function nextStep() {
   if (app.game && !app.game.over && !app.game.drill && !app.game.mini && !app.game.free && app.game.chess.history().length) {
     return { label: T`finish your game against ${app.game.bot.name}`, run: toBoard };
   }
+  const today = dailyStep(); // the ten minutes he has started go first
+  if (today) return today;
   // Each day starts by bringing back what has already been passed, so that it stays.
   const warm = Course.warmupLeft(app.data.profile);
   if (warm) {

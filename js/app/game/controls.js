@@ -19,7 +19,7 @@ export async function onHint() {
   if (app.mode === 'review') { if (app.opening) openingHint(false); else reviewHint(); return; }
   const g = app.game;
   if (!g || g.over || g.busy || g.chess.turn() !== g.human) return;
-  if (!g.free && g.hintRung === 0 && !g.nudged && Date.now() - g.turnStart < 5000) {
+  if (!g.free && g.hintRung === 0 && !g.nudged && (g.turnMs || 0) < 5000) {
     g.nudged = true;
     say({ tone: 'hint', lines: [T('Give it twenty seconds first. What changed after their last move? Ask again if you are still stuck.')] });
     return;

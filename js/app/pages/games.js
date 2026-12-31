@@ -45,6 +45,7 @@ function gameRow(g) {
 export function statsCard() {
   const m = Plan.metrics(app.data.games.list);
   const stats = el('div', 'card');
+  const more = el('button', 'accent', T('See your progress')); more.id = 'to-progress'; more.addEventListener('click', () => { location.hash = 'progress'; });
   stats.append(el('h3', '', m.n ? T`Last ${m.n} game${m.n === 1 ? '' : 's'}` : T('Your numbers')));
   const grid = el('div', 'grid2');
   const stat = (v, label) => { const s = el('div', 'stat'); s.append(el('b', '', v), el('span', '', label)); grid.append(s); };
@@ -54,7 +55,8 @@ export function statsCard() {
   if (m.winningCount) stat(`${Math.round(m.conversion * 100)}%`, T('winning positions converted'));
   if (m.n) stat(m.hints.toFixed(1), T('moves with a hint per game'));
   stat(String(app.data.deck.cards.length), T('mistakes saved for review'));
-  stats.append(grid);
+  const moreRow = el('div', 'row'); moreRow.append(more);
+  stats.append(grid, moreRow);
   if (!m.n) stats.append(el('p', 'tiny', T('More numbers appear here once you finish a game with the coach.')));
   const recent = app.data.games.list.filter((g) => g.kind === 'game' || g.kind === 'free' || g.kind === 'import').slice(-12).reverse();
   if (recent.length) {

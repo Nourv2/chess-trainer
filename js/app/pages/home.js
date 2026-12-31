@@ -15,6 +15,7 @@ import { reviewWaiting } from '../game/import.js';
 import { resumeAction, whoLeft } from '../game/live.js';
 import { openRival } from '../game/rival.js';
 import { levelCard } from '../learn/checkup.js';
+import { dailyCard } from '../learn/daily.js';
 import { nextStep, runNextStep } from '../learn/next-step.js';
 import { accountPanel } from './account.js';
 import { icon } from './look.js';
@@ -79,6 +80,8 @@ export function homeBlocks() {
     banner.append(el('p', '', app.waitingNow.length === 1 ? T('One game you played elsewhere is waiting for the coach.') : T`${app.waitingNow.length} games you played elsewhere are waiting for the coach.`), b);
     out.push(banner);
   }
+
+  if (!first || app.data.profile.level) out.push(dailyCard());
 
   const actions = el('div', 'actions');
   const action = (paths, title, note, fn) => {

@@ -72,7 +72,7 @@ export function route() {
   const one = /^opening-([a-z0-9]+)$/.exec(hash);
   if (hash === 'openings' || one) { light('openings'); showView('openings'); if (one) renderOpening(one[1]); else renderOpenings(); return; }
   const tab = ['plan', 'review', 'puzzles', ...PAGES].includes(hash) ? hash : 'play';
-  light(tab === 'review' ? 'puzzles' : tab === 'plan' ? 'home' : tab);
+  light({ review: 'puzzles', plan: 'home', progress: 'games' }[tab] || tab);
   const inPuzzles = app.mode === 'review' && app.review && ofPuzzles(app.review);
   if (tab === 'plan' || PAGES.includes(tab)) {
     const view = $('view-plan');
@@ -112,7 +112,7 @@ export function refreshChrome() {
   badge.textContent = String(due);
   const s = app.data.profile.stage;
   $('stage-chip').textContent = s > Plan.STAGES.length ? T('All stages passed') : T`Stage ${s}: ${Plan.STAGES[s - 1].title}`;
-  $('kind-chip').textContent = app.mode === 'replay' ? T('Replay') : app.mode === 'review' ? (app.opening ? T('Opening') : app.review && ofPuzzles(app.review) ? T('Puzzles') : T('Review')) : app.game ? (app.game.drill ? T('Drill') : app.game.mini ? T('Exercise') : app.game.free ? T('Free play') : T('Training')) : '';
+  $('kind-chip').textContent = app.mode === 'replay' ? T('Replay') : app.mode === 'review' ? (app.opening ? T('Opening') : app.review && ofPuzzles(app.review) ? T('Puzzles') : T('Review')) : app.game ? (app.game.drill ? (app.game.drill.group === 'task' ? T('Exercise') : T('Drill')) : app.game.mini ? T('Exercise') : app.game.free ? T('Free play') : T('Training')) : '';
   $('kind-chip').hidden = !$('kind-chip').textContent;
   if (app.mode === 'review' || (app.mode === 'game' && (!app.game || app.game.drill))) showOpening(null);
   else if (app.mode === 'game' && app.game) showOpening(app.game.opening || null);

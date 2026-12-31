@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import * as acorn from 'acorn';
 const scope = createRequire(import.meta.url)('eslint-scope');
 const root = path.resolve(process.argv[2]); const files = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js') && !f.startsWith('lang') && !f.includes('vendor'));
-const NAMESPACE = { Coach: 'coach.js', Plan: 'plan.js', Outside: 'chesscom.js', Report: 'report.js', Path: 'lessons.js', Friend: 'friend.js', Arena: 'arena.js', Depth: 'depth.js', Save: 'save.js', Teach: 'teach.js', Openings: 'openings.js', Course: 'course.js', Show: 'show.js' };
+const NAMESPACE = { Coach: 'coach.js', Plan: 'plan.js', Outside: 'chesscom.js', Report: 'report.js', Path: 'lessons.js', Friend: 'friend.js', Arena: 'arena.js', Depth: 'depth.js', Save: 'save.js', Teach: 'teach.js', Openings: 'openings.js', Course: 'course.js', Show: 'show.js', Progress: 'progress.js', Playout: 'playout.js', Punish: 'punish.js', Timing: 'timing.js' };
 const ALIAS = { T: ['i18n.js', 't as T'], W: ['i18n.js', 'L as W'], cloudConfigured: ['cloud.js', 'configured as cloudConfigured'] };
 const KNOWN = new Map(); const parsed = new Map();
 const parse = (code) => acorn.parse(code, { ecmaVersion: 2024, sourceType: 'module', ranges: true });

@@ -17,7 +17,7 @@ const compact = (r) => ({
   best: r.best, bestSan: r.bestSan, tag: r.tag || null, guarded: Boolean(r.guarded), undone: Boolean(r.undone),
   lines: r.diag ? [...r.diag.lines, r.diag.better].filter(Boolean) : null, rule: r.diag ? r.diag.rule : null,
   line: r.line || null, bestLine: r.bestLine || null, replyMate: r.replyMate || null,
-  gap: r.gap == null ? null : Math.round(r.gap), ...(r.mark ? { mark: r.mark } : {}),
+  gap: r.gap == null ? null : Math.round(r.gap), ...(Number.isFinite(r.ms) ? { ms: Math.round(r.ms) } : {}), ...(r.mark ? { mark: r.mark } : {}),
 });
 const inflate = (c) => ({ ...c, reply: c.line ? c.line[1] || null : null, diag: c.lines ? { tag: c.tag, lines: c.lines, rule: c.rule, shapes: [], better: null, reply: null } : null, facts: null, bestFacts: null, bestExtra: {} });
 export const factsOf = (r) => r.facts || (r.facts = moveFacts(r.fen, r.uci));

@@ -1,11 +1,14 @@
 // The end of a game: the second look, what is stored, the result and the advice.
 
 import { classifyDrop, forcedMate, moveFacts, openingHabits, scoreToCp, winPct } from '../../analysis.js';
+import * as Arena from '../../arena.js';
 import * as Coach from '../../coach.js';
 import { lang, t as T } from '../../i18n.js';
 import * as Openings from '../../openings.js';
 import * as Plan from '../../plan.js';
+import * as Progress from '../../progress.js';
 import * as Teach from '../../teach.js';
+import * as Timing from '../../timing.js';
 import { setStatus, syncBoard } from '../board/board.js';
 import { renderMoves } from '../board/demo.js';
 import { cancelAsk } from '../board/questions.js';
@@ -90,6 +93,14 @@ export function notesOf(recs) {
   return notes;
 }
 
+// One sentence about his time, only when the game shows something: slips in a hurry first, then long thinks over nothing.
+function timeLine(t) {
+  if (!t) return '';
+  if (t.hurried.length >= 2 || (t.hurried.length === 1 && t.slips === 1)) return T`Time: ${t.hurried.map((x) => `${Math.ceil(x.ply / 2)}. ${x.san}`).join(', ')}: played in under ${Timing.HURRY / 1000} seconds, and it cost you. Slow down when pieces touch each other.`;
+  if (t.idle.length) { const x = t.idle[0]; return T`Time: you thought ${x.s} seconds over ${Math.ceil(x.ply / 2)}. ${x.san}, where several moves were equally good. Keep that time for a moment when something is attacked.`; }
+  return '';
+}
+
 // Saves a finished game, whether it was played here or brought in from elsewhere: the summary for
 // the plan, the full game for replay, the key moments for review, and the coach's debrief.
 export function recordGame({ kind, recs, chess, startFen, human, botElo, botName, result, how, counters, peakWin, style, imported }) {
@@ -113,7 +124,9 @@ export function recordGame({ kind, recs, chess, startFen, human, botElo, botName
   app.store.putDoc(game.id, detail);
   const prior = app.data.games.list.slice();
   noteDay(); app.data.profile.played = Math.max(Number(app.data.profile.played) || 0, app.data.games.list.filter((x) => ['game', 'free', 'import'].includes(x.kind)).length) + 1;
+  const time = Timing.timing(recs); if (time) game.time = time;
   app.data.games.list.push(game);
+  Progress.remember(app.data.profile, app.data.games.list, Arena.state(app.data.profile).n ? Arena.state(app.data.profile).r : null);
   if (app.data.games.list.length > 80) app.data.games.list.splice(0, app.data.games.list.length - 80);
   const kept = app.data.games.list.filter((x) => x.id); // full move lists are kept for the last 40 games
   for (const old of kept.slice(0, Math.max(0, kept.length - 40))) { app.store.deleteDoc(old.id); delete old.id; }
@@ -148,6 +161,7 @@ export function recordGame({ kind, recs, chess, startFen, human, botElo, botName
     lines.push(T`Opening: ${[habits.minorsOutBy10 < 3 ? T`only ${habits.minorsOutBy10} minor piece${habits.minorsOutBy10 === 1 ? '' : 's'} out by move 10` : '', habits.castledBy12 ? '' : T('not castled by move 12'), habits.earlyQueen ? T('queen out too early') : ''].filter(Boolean).join(', ')}.`);
   }
   lines.push(...highlightLines(recs));
+  const pace = timeLine(time); if (pace) lines.push(pace);
   return { game, cards, review, lines, detail };
 }
 

@@ -7,8 +7,12 @@ import * as Depth from '../depth.js';
 import * as Path from '../lessons.js';
 import { Chess } from '../lib.js';
 import * as Openings from '../openings.js';
+import * as Playout from '../playout.js';
+import * as Progress from '../progress.js';
+import * as Punish from '../punish.js';
 import * as Show from '../show.js';
 import * as Teach from '../teach.js';
+import * as Timing from '../timing.js';
 import { position, premoveOn } from './board/board.js';
 import { renderMoves, shownPos } from './board/demo.js';
 import { ping } from './board/pings.js';
@@ -21,8 +25,10 @@ import { analyse, newGame, startHumanTurn } from './game/loop.js';
 import { openRival } from './game/rival.js';
 import { pickLevel, runCheckup } from './learn/checkup.js';
 import { runCourse } from './learn/course-run.js';
+import { startDaily } from './learn/daily.js';
 import { startLesson } from './learn/lesson.js';
 import { nextStep } from './learn/next-step.js';
+import { startPlayout, startPunish } from './learn/playout-run.js';
 import { startReview, startTheme } from './learn/review.js';
 import { startDepth } from './openings/depth-run.js';
 import { startOpening } from './openings/learn.js';
@@ -79,6 +85,7 @@ window.__trainer = {
       captures: moves.filter((m) => m.captured).map((m) => ({ san: m.san, takes: NAME[m.captured], net: captureNet(fen, m.from + m.to + (m.promotion || '')) })),
     };
   },
+  startPlayout, startPunish, startDaily, Playout, Progress, Punish, Timing,
   startLesson, runCheckup, pickLevel, nextStep, Path, analyse, importGame, importMany, openImport, openReport, showFromReport, sound, openRival, set deepTime(ms) { app.deepTime = ms; },
   // Plays every sound once with errors left to surface (sound() itself swallows them), and reports the audio state.
   soundCheck() { for (const k of Object.keys(SOUNDS)) sound(k); return app.audio && app.audio.state;

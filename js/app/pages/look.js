@@ -6,7 +6,7 @@ import { app } from '../core/state.js';
 import { el } from '../core/util.js';
 import { renderPlan } from './plan.js';
 
-export const PAGES = ['home', 'learn', 'games', 'settings'];
+export const PAGES = ['home', 'learn', 'games', 'progress', 'settings'];
 const BOARDS = { forest: ['#f0ebda', '#57906a'], walnut: ['#f0d9b5', '#b58863'], ocean: ['#e4ecf4', '#5f88b4'], slate: ['#e7e9ee', '#7d8798'], rose: ['#f5e9e4', '#b9777c'], night: ['#a9b4c8', '#56657f'] };
 const hostTheme = document.documentElement.dataset.theme || null; // what the page was opened with
 

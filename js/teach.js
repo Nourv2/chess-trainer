@@ -507,7 +507,7 @@ export function parseGame(text) {
     const verbose = c.history({ verbose: true });
     if (!verbose.length) continue;
     const h = typeof c.getHeaders === 'function' ? c.getHeaders() : c.header();
-    return { ok: true, startFen: verbose[0].before, moves: verbose.map((m) => m.san), headers: { white: h.White || '', black: h.Black || '', result: h.Result || '' } };
+    return { ok: true, startFen: verbose[0].before, moves: verbose.map((m) => m.san), headers: { white: h.White || '', black: h.Black || '', result: h.Result || '', elo: { w: Number(h.WhiteElo) || 0, b: Number(h.BlackElo) || 0 }, date: h.UTCDate || h.EndDate || h.Date || '', time: h.UTCTime || h.EndTime || '' } };
   }
   return { ok: false, error: T('I could not read that as a chess game. Paste the PGN, or the moves written like "1. e4 e5 2. Nf3 Nc6".') };
 }
