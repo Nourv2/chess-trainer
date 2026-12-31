@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy - Chess Trainer</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef1f6;--card:#fff;--ink:#141c28;--soft:#586475;--link:#2c5fe0;--line:#d8dee8}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#151c27;--ink:#e9edf3;--soft:#98a4b5;--link:#86b1ff;--line:#273244}}
+*{box-sizing:border-box}
+body{font:17px/1.65 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);margin:0;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:24px auto;padding:22px clamp(18px,5vw,40px) 44px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+@media (max-width:800px){main{margin:0;border:0;border-radius:0;min-height:100vh}}
+h1,h2{font-family:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;text-wrap:balance}
+h1{font-size:32px;line-height:1.15;margin:18px 0 12px} h2{font-size:20px;margin:30px 0 6px} p{text-wrap:pretty} a{color:var(--link)} li{margin:5px 0}
+.home{display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--ink)} .home img{width:36px;height:36px;border-radius:10px}
+</style>
+</head>
+<body><main>
+<link rel="stylesheet" href="css/fonts.css">
+<a class="home" href="./"><img src="icons/icon-192.png" alt="">Chess Trainer</a>
+<h1>Privacy</h1>
+<p data-if="named" hidden>This site is run by <span data-fill="owner"></span>. Questions and requests about your data: <a data-fill="contact"></a>.</p>
+<p data-if="open" hidden>This site is run by <span data-fill="owner"></span>. Questions: <a data-fill="link">open an issue on the site's GitHub page</a>. What you write there is public, so leave private details out.</p>
+<p data-if="guest">This site has no accounts and keeps nothing about its visitors. What you do here stays in your own browser, on your own device.</p>
+<h2 data-if="accounts" hidden>Without an account</h2>
+<h2 data-if="guest">Your progress</h2>
+<p><span data-if="accounts" hidden>You can use everything without signing in. </span>Your progress (games, puzzle results, settings) is kept only in your own browser, on your own device. It is not sent anywhere. Clearing the browser's data for this site removes it.</p>
+<div data-if="accounts" hidden>
+<h2>With an account</h2>
+<p>If you sign in, with Google or with a link sent to your email address, the site stores:</p>
+<ul>
+<li>your email address, and the name on your Google account if you used Google, so that you can sign in again;</li>
+<li>your progress in the trainer: games played here, puzzle results, the course steps you passed, and your settings.</li>
+</ul>
+<p>This is used for one thing: to show your own progress to you on any device you sign in on. It is not sold, not shared, and not used for advertising. No password is asked for or stored.</p>
+</div>
+<h2>Who processes it</h2>
+<p><span data-if="accounts" hidden>Accounts and saved progress are kept with Google Firebase (Authentication and Cloud Firestore), which processes the data on this site's behalf. </span>The files of the site are served by a hosting provider, which, like every web server, sees the internet address of visitors. The chess engine and the coach run in your browser: your moves are not sent to a server to be analysed.</p>
+<h2>Games you played on Chess.com</h2>
+<p>If you type your Chess.com username and ask for your latest games, your browser asks Chess.com's public data service for the finished games of that username, directly. Chess.com then sees that request, as it sees any visit. The username is kept with your progress so you need not type it again; the games you choose to review are kept the same way as games you play here. Nothing is asked of Chess.com unless you press that button.</p>
+<h2>Playing another person online</h2>
+<p>When you look for an opponent online, or create or open an invite link, your browser and the other player's connect to each other directly. To set that up, both ask a public introduction service (PeerJS) and a public address-finding service; these see the internet addresses of both browsers, and each browser sees the other's. The moves travel between the two browsers only. With an invite link, the name you type is sent to your friend; with an opponent found online, no name is sent. Nothing of this happens unless you choose to play another person online.</p>
+<h2>Cookies and tracking</h2>
+<p>There are no advertising or analytics cookies and no trackers. The browser's own storage is used to keep your progress<span data-if="accounts" hidden> and, if you sign in, to keep you signed in</span>.</p>
+<div data-if="accounts" hidden>
+<h2>Deleting your data</h2>
+<p>Open the account panel (Settings, then Account) and choose "Delete my account and data". That removes the account and everything saved in it. You can also write to the address above and ask for a copy of your data or for its removal.</p>
+<h2>Age</h2>
+<p>Anyone can use the trainer without an account. To create an account you should be 16 or older, or have a parent's or guardian's permission.</p>
+</div>
+<h2>Changes</h2>
+<p>If this page changes in a way that matters, it will say so at the top.</p>
+<script src="js/site-config.js"></script>
+<script>
+(function () {
+  var c = window.SITE_CONFIG || {};
+  var named = Boolean(c.owner && c.contact);
+  var accounts = Boolean(named && c.firebase && c.firebase.apiKey);
+  var on = { named: named, open: Boolean(!named && c.owner && c.repo), accounts: accounts, guest: !accounts };
+  document.querySelectorAll('[data-if]').forEach(function (e) { e.hidden = !on[e.getAttribute('data-if')]; });
+  document.querySelectorAll('[data-fill="owner"]').forEach(function (e) { e.textContent = c.owner || ''; });
+  document.querySelectorAll('[data-fill="link"]').forEach(function (e) { e.href = (c.repo || '') + '/issues'; });
+  document.querySelectorAll('[data-fill="contact"]').forEach(function (e) { e.textContent = c.contact || ''; e.href = 'mailto:' + (c.contact || ''); });
+})();
+</script>
+
+</main></body>
+</html>

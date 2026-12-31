@@ -1,0 +1,45 @@
+CHESS TRAINER - the public website: how to put it online
+=========================================================
+
+This folder is the whole website. Nothing in it needs building.
+
+WHAT WORKS THE MOMENT IT IS ONLINE
+  Everything except accounts: the coach, the course, puzzles, opponents, reviews and reports.
+  Each visitor's progress is kept on their own device.
+
+1. PUT IT ONLINE
+   Any host for plain ("static") websites works, as long as the address starts with https.
+   Upload the contents of this folder as the site's files. index.html must be at the top.
+   Cloudflare Pages and Netlify both take a folder like this as it is.
+
+2. THAT IS ALL FOR A SITE WITHOUT ACCOUNTS
+   It keeps nothing about its visitors, and its privacy page says so. You can stop here.
+
+3. ACCOUNTS (sign in with Google or an email link; progress on every device). Optional.
+   Everything is set in one file, js/site-config.js. Open it in any text editor.
+   a. Fill in "owner" (who runs the site) and "contact" (an email address for questions about
+      people's data). A site that keeps people's data has to name who is responsible; the
+      privacy page shows both, and sign-in stays off until both are there.
+   b. In Google's Firebase console, create a project and add a Web app to it. Firebase shows a
+      block of settings (apiKey, authDomain, projectId and so on). Put it in the file as the
+      value of "firebase", in place of null. These settings identify the project; they are
+      not passwords.
+   c. Authentication: switch on "Google" and "Email link (passwordless sign-in)".
+   d. Authentication settings, Authorized domains: add the address of your site.
+   e. Firestore Database: create it in a region near your players, then replace its rules
+      with the text of the file firestore.rules in this folder.
+   f. Upload js/site-config.js again. The Sign in button appears.
+   Without billing switched on, Firebase sends only a few sign-in emails a day (5 when this
+   was written, December 2026). Google sign-in has no such limit.
+
+4. LICENCE
+   The board (chessground) and the engine (Stockfish) are under the GPL-3.0, so this site's
+   own code is offered under the same licence. licences.html says so and links the sources.
+   Keep that page online with the site.
+
+5. UPDATES
+   Upload the new folder over the old one. Visitors get the new version on their next visit.
+
+6. GAMES FROM CHESS.COM
+   "Get my latest games" asks Chess.com's public data service from the visitor's browser.
+   This site is not affiliated with Chess.com and must not use its name, logo or designs.

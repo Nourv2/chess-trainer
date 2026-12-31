@@ -1,0 +1,13 @@
+import assert from 'node:assert'; import fs from 'node:fs'; import * as S from './sitejs/save.js';
+const all=JSON.parse(fs.readFileSync('./example-progress.json','utf8')); const d=all.data;
+const code=await S.pack(all); console.log('length',code.length);
+const strip=(x)=>JSON.stringify(x);
+let r=await S.unpack(code); assert(r.save); assert.deepEqual(JSON.parse(strip(r.save.profile)),JSON.parse(strip(d.profile))); assert.deepEqual(JSON.parse(strip(r.save.games)),JSON.parse(strip(d.games))); assert.deepEqual(JSON.parse(strip(r.save.deck)),JSON.parse(strip(d.deck))); assert(!r.save.extra.inbox);
+assert((await S.unpack('Hey: '+code.replace(/(.{70})/g,'$1\n ')+'\nbye')).save,'wrapped');
+assert.equal((await S.unpack(code.slice(0,-300))).error,'cut'); assert.equal((await S.unpack(code.slice(0,500)+code.slice(520))).error,'cut');
+assert.equal((await S.unpack('hello')).error,'none'); assert.equal((await S.unpack('')).error,'empty'); assert.equal((await S.unpack('{"a":1}')).error,'none'); assert((await S.unpack(JSON.stringify(all))).save);
+assert.equal((await S.unpack(code.replace('CT1','CT2'))).error,'newer');
+assert.equal((await S.unpack(await S.pack({app:'chess-trainer',data:{profile:{settings:{}},games:{list:'x'}}}))).error,'bad');
+const u=await S.unpack(await S.pack({app:'chess-trainer',data:{profile:{settings:{},n:'سلام é ♞'}}})); assert.equal(u.save.profile.n,'سلام é ♞');
+const C=globalThis.CompressionStream; globalThis.CompressionStream=undefined; const raw=await S.pack(all); globalThis.CompressionStream=C; assert(raw.startsWith('CT1r')); assert((await S.unpack(raw)).save);
+const bomb=await S.pack({app:'chess-trainer',data:{profile:{settings:{},x:'a'.repeat(3e7)}}}); assert.equal((await S.unpack(bomb)).error,'bad'); console.log('ok save');

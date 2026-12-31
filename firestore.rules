@@ -1,0 +1,13 @@
+rules_version = '2';
+// Each visitor can read and write only their own saved documents, and nothing else exists.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/docs/{name} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 't'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 900000
+        && request.resource.data.t is number;
+    }
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licences and source - Chess Trainer</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef1f6;--card:#fff;--ink:#141c28;--soft:#586475;--link:#2c5fe0;--line:#d8dee8}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#151c27;--ink:#e9edf3;--soft:#98a4b5;--link:#86b1ff;--line:#273244}}
+*{box-sizing:border-box}
+body{font:17px/1.65 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);margin:0;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:24px auto;padding:22px clamp(18px,5vw,40px) 44px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+@media (max-width:800px){main{margin:0;border:0;border-radius:0;min-height:100vh}}
+h1,h2{font-family:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;text-wrap:balance}
+h1{font-size:32px;line-height:1.15;margin:18px 0 12px} h2{font-size:20px;margin:30px 0 6px} p{text-wrap:pretty} a{color:var(--link)} li{margin:5px 0}
+.home{display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--ink)} .home img{width:36px;height:36px;border-radius:10px}
+</style>
+</head>
+<body><main>
+<link rel="stylesheet" href="css/fonts.css">
+<a class="home" href="./"><img src="icons/icon-192.png" alt="">Chess Trainer</a>
+<h1>Licences and source</h1>
+<p>Chess Trainer is free software. Its own code (everything under <code>js/</code> and <code>css/</code>, written for this site) is released under the GNU General Public License, version 3 or later, because the board and the engine it is built on are under that licence. You may copy, study, change and share it under the same terms. The files this site serves are the source: nothing is minified or hidden.</p>
+<h2>Software it is built on</h2>
+<ul>
+<li>chessground 9.2.1, the board: GPL-3.0. <a href="https://github.com/lichess-org/chessground">Source</a></li>
+<li>Stockfish 19.0.2, the engine: GPL-3.0. <a href="https://github.com/nmrugg/stockfish.js">Build</a>, <a href="https://github.com/official-stockfish/Stockfish">source</a></li>
+<li>chess.js 1.4.0, the rules: BSD-2-Clause. <a href="https://github.com/jhlywa/chess.js">Source</a></li>
+<li>Piece images (cburnett set) by Colin M.L. Burnett: GPL-2.0-or-later / BSD / GFDL</li>
+<li>Hanken Grotesk, Bricolage Grotesque and JetBrains Mono, the typefaces: SIL Open Font License 1.1</li>
+<li>PeerJS 1.5.5, the link between two friends' browsers: MIT. <a href="https://github.com/peers/peerjs">Source</a></li>
+<li>Firebase JavaScript SDK, loaded from Google only when someone signs in: Apache-2.0</li>
+</ul>
+<h2>Data</h2>
+<ul>
+<li>Puzzles and the positions they are drawn from: the Lichess puzzle database, public domain (CC0)</li>
+<li>Opening names: the Lichess chess-openings data set, public domain (CC0)</li>
+</ul>
+<p>The full licence texts are in the <a href="licenses/NOTICE.txt">licenses</a> folder: <a href="licenses/GPL-3.0.txt">GPL-3.0</a>.</p>
+<p>This site is not affiliated with Chess.com, Lichess or any other chess service.</p>
+
+</main></body>
+</html>

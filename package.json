@@ -1,0 +1,16 @@
+{
+  "name": "chess-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "lint": "eslint js",
+    "structure": "node scripts/structure.mjs js",
+    "test": "node scripts/test.mjs",
+    "check": "npm run lint && npm run structure && npm test",
+    "imports": "node scripts/imports.mjs js",
+    "build": "node bundle.mjs"
+  },
+  "devDependencies": { "acorn": "^8", "acorn-walk": "^8", "chess.js": "1.4.0", "esbuild": "^0.25 || ^0.27 || ^0.28", "eslint": "^9 || ^10", "eslint-scope": "^8 || ^9" }
+}

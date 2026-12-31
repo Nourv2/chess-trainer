@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-standalone="true" data-site="public">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess Trainer</title>
+<meta name="description" content="Learn chess with a coach who asks before he tells: step-by-step lessons, puzzles, opponents at your level, and a review of every game you play.">
+<meta name="theme-color" content="#101a2c">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nourv2.github.io/chess-trainer/">
+<meta property="og:image" content="https://nourv2.github.io/chess-trainer/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://nourv2.github.io/chess-trainer/">
+<meta property="og:title" content="Chess Trainer">
+<meta property="og:description" content="Learn chess with a coach who asks before he tells: lessons, puzzles, opponents at your level, and a review of every game you play.">
+<style>
+/* Layout: a rail of destinations on the left (a bar along the bottom on phones) and one working surface beside it.
+   Ink-blue rail, paper surface, a green board; blue is for actions, green right, red wrong, amber hints, violet the coach's questions. */
+:root{
+  --paper:#eef1f6;--panel:#ffffff;--raised:#f6f8fc;--ink:#141c28;--muted:#586475;--line:#d8dee8;
+  --pen:#2c5fe0;--pen-ink:#ffffff;--good:#157a49;--bad:#c5362e;--warn:#8f5406;--quiz:#5b45c9;--ai:#0f7783;--gold:#f4b942;--gold-ink:#2a1c02;
+  --rail:#101a2c;--rail-ink:#aab6cb;--rail-on:#ffffff;--rail-line:#22304a;
+  --sq-light:#f0ebda;--sq-dark:#57906a;
+  --shadow:0 1px 1px rgba(16,24,40,.05),0 2px 4px rgba(16,24,40,.04),0 12px 24px -8px rgba(16,24,40,.12);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --paper:#0c1118;--panel:#151c27;--raised:#1b2432;--ink:#e9edf3;--muted:#98a4b5;--line:#273244;
+  --pen:#86b1ff;--pen-ink:#0c1320;--good:#62d596;--bad:#ff8f82;--warn:#f1b65c;--quiz:#b9a8ff;--ai:#70d5de;
+  --rail:#090e15;--rail-ink:#8f9bb0;--rail-on:#ffffff;--rail-line:#1a2434;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.36)}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#0c1118;--panel:#151c27;--raised:#1b2432;--ink:#e9edf3;--muted:#98a4b5;--line:#273244;
+  --pen:#86b1ff;--pen-ink:#0c1320;--good:#62d596;--bad:#ff8f82;--warn:#f1b65c;--quiz:#b9a8ff;--ai:#70d5de;
+  --rail:#090e15;--rail-ink:#8f9bb0;--rail-on:#ffffff;--rail-line:#1a2434;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.36)}
+:root[data-board="walnut"]{--sq-light:#f0d9b5;--sq-dark:#b58863}
+:root[data-board="ocean"]{--sq-light:#e4ecf4;--sq-dark:#5f88b4}
+:root[data-board="slate"]{--sq-light:#e7e9ee;--sq-dark:#7d8798}
+:root[data-board="rose"]{--sq-light:#f5e9e4;--sq-dark:#b9777c}
+:root[data-board="night"]{--sq-light:#a9b4c8;--sq-dark:#56657f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="theme-color" content="#2a5bd7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chess Trainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="vendor/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground.cburnett.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="modulepreload" href="assets/app.js">
+<link rel="modulepreload" href="assets/chunk-4WNGYHNS.js">
+<link rel="modulepreload" href="assets/chunk-WOT6VMZA.js">
+</head>
+<body class="mode-game" data-view="boot">
+
+<aside class="rail">
+  <a class="brand" href="#home" aria-label="Chess Trainer, home"><span class="knight" aria-hidden="true">&#9822;</span><span class="word">Chess Trainer</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#home" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="#play" data-tab="play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3a3 3 0 0 1-1.2 2.4L15 14H9l1.2-5.6A3 3 0 0 1 9 6z"/><path d="M7 21h10l-1-4H8z"/></svg><span>Play</span></a>
+    <a href="#puzzles" data-tab="puzzles"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Puzzles</span><span id="due-badge" class="badge" hidden></span></a>
+    <a href="#learn" data-tab="learn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.2V16c0 1.4 2.8 3 6 3s6-1.6 6-3v-4.8"/></svg><span>Learn</span></a>
+    <a href="#openings" data-tab="openings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/></svg><span>Openings</span></a>
+    <a href="#games" data-tab="games"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Games</span></a>
+    <a href="#settings" data-tab="settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
+  </nav>
+  <div class="rail-foot">
+    <button id="account-btn" class="account-btn" hidden></button>
+    </div>
+</aside>
+
+<main>
+  <div id="save-strip" role="status" hidden></div>
+  <div class="boot" aria-hidden="true"><span class="knight">&#9822;</span></div>
+  <script>setTimeout(function () { if (document.body.dataset.view === "boot") document.body.dataset.view = "board"; }, 6000);</script>
+  <section id="view-board" class="view board-view">
+    <div class="board-col">
+      <div class="strip">
+        <button type="button" id="btn-leave" class="leave" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="side b" id="top-side" aria-hidden="true"></span>
+        <span class="who" id="top-name">Opponent</span>
+        <span class="caps" id="top-caps"></span>
+        <span class="status" id="status"></span>
+        <span class="clock" id="top-clock" hidden></span>
+      </div>
+      <div class="board-wrap">
+        <div id="board"></div>
+        <div id="ping-layer" hidden></div>
+        <div id="eval-bar" class="eval-bar" hidden aria-hidden="true"><i></i><span id="eval-text"></span></div>
+        <div id="promo" class="promo" hidden>
+          <span>Promote to</span>
+          <button data-p="q"><span class="pc" aria-hidden="true">&#9819;</span>Queen</button><button data-p="r"><span class="pc" aria-hidden="true">&#9820;</span>Rook</button><button data-p="b"><span class="pc" aria-hidden="true">&#9821;</span>Bishop</button><button data-p="n"><span class="pc" aria-hidden="true">&#9822;</span>Knight</button>
+        </div>
+      </div>
+      <div id="caption" class="caption" aria-live="polite" hidden>
+        <div class="cap-in"><span id="cap-n" class="cap-n"></span><span id="cap-text" class="cap-text"></span></div>
+      </div>
+      <div class="strip" id="bottom-strip">
+        <span class="side w" id="bottom-side" aria-hidden="true"></span>
+        <span class="who" id="my-name">You</span>
+        <span class="caps" id="bottom-caps"></span>
+        <span class="verdict" id="verdict"></span>
+        <span class="clock" id="bottom-clock" hidden></span>
+      </div>
+    </div>
+
+    <aside class="coach-col">
+      <div class="controls" role="toolbar" aria-label="Board controls">
+        <button id="btn-prev" data-modes="replay" title="Back (left arrow)" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
+        <button id="btn-next" data-modes="replay" class="accent" title="Next (right arrow)" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>Next</span></button>
+        <button id="btn-hint" data-modes="game review" title="Hint (H)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
+        <button id="btn-changed" data-modes="game" title="What changed? (W)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="long">What changed?</span><span class="short">Changed</span></button>
+        <button id="btn-ping" aria-pressed="false" data-modes="game review" title="Ping a piece or a move (P)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Ping</span></button>
+        <button id="btn-undo" data-modes="game" title="Take back (U)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button>
+        <button id="btn-flip" data-modes="game review replay" title="Flip the board (F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg><span>Flip</span></button>
+        <button id="btn-resign" data-modes="game" title="Resign"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h12l-2.5 4L17 12H5"/></svg><span>Resign</span></button>
+        <button id="btn-new" data-modes="game" class="accent" title="What next? (N)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Next</span></button>
+        <button id="btn-answer" data-modes="review" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span class="long">Show answer</span><span class="short">Answer</span></button>
+        <button id="btn-skip" data-modes="review" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg><span>Skip</span></button>
+        <button id="btn-exit" data-modes="review" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Stop</span></button>
+        <button id="btn-close" data-modes="replay" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Close</span></button>
+        <button type="button" id="show-back" class="show-ctl" title="One step back (left arrow)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
+        <button type="button" id="show-play" class="show-ctl" title="Pause or play (space)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path id="show-play-ic" d="M8 5v14M16 5v14"/></svg><span id="show-play-label">Pause</span></button>
+        <button type="button" id="show-next" class="show-ctl accent" title="One step on (right arrow)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>Next</span></button>
+        <button type="button" id="show-reply" class="show-ctl" title="The engine's move for the side to move"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.4 9.3l6-.7z"/></svg><span id="show-reply-label">Best reply</span></button>
+        <button type="button" id="show-close" class="show-ctl" title="Back to the real position (Esc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Close</span></button>
+      </div>
+      <div class="moves" id="moves" aria-label="Moves"></div>
+      <div class="card coach">
+        <div class="coach-head">
+          <strong><span class="word">Coach</span></strong>
+          <span id="kind-chip" class="chip kind" hidden></span>
+          <button id="opening-chip" class="chip opening" dir="auto" title="What is this opening?" hidden></button>
+          <span id="stage-chip" class="chip"></span>
+          <button type="button" id="coach-size" class="grow" aria-pressed="false" aria-label="Make the coach panel taller" title="Taller / shorter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        </div>
+        <div id="rush-panel" class="rush-panel" hidden><b class="t"></b><b class="n"></b><span class="lives"></span><span class="turn"></span></div>
+        <div id="log" class="log" aria-live="polite"></div>
+        <div id="dock" class="dock" hidden>
+          <div id="dock-acts" class="dock-acts"></div>
+        </div>
+        <div id="quick" class="quick" role="group" aria-label="Quick questions for the coach">
+          <button data-q="mine" hidden>My last move?</button>
+          <button type="button" id="ask-toggle" class="ask-toggle" aria-expanded="false" aria-controls="ask">Ask&hellip;</button>
+          <button data-q="threat" data-modes="game">Their threat?</button>
+          <button data-q="plan" data-modes="game">My plan?</button>
+          <button data-q="turn" data-talk hidden>Turning point</button>
+          <button data-q="bright" data-talk hidden>Brilliant moves</button>
+          <button data-q="simpler" disabled>Explain simpler</button>
+          <button data-q="deeper" disabled>Go deeper</button>
+        </div>
+        <form id="ask" class="ask" autocomplete="off">
+          <input id="ask-input" placeholder="Ask what a chess word or opening means" maxlength="300" aria-label="Ask the coach">
+          <button type="submit">Ask</button>
+        </form>
+        <p class="tiny" id="ping-tip">Ping: press P or tap Ping, then click a piece, or drag from a piece to a square. Right-click, right-drag and middle-click work too.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section id="view-puzzles" class="view list-view" hidden></section>
+  <section id="view-plan" class="view list-view" hidden></section>
+  <section id="view-report" class="view list-view" hidden></section>
+  <section id="view-openings" class="view list-view" hidden></section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">What next?</h2>
+    <div class="seg">
+      <button id="pick-plan" aria-pressed="true">Coach's plan</button>
+      <button id="pick-free" aria-pressed="false">Free play</button>
+    </div>
+    <div id="pane-plan">
+      <p id="plan-next" class="lead"></p>
+      <p class="tiny">The coach decides what you do and who you play. Training games allow a few hints and no take-backs.</p>
+    </div>
+    <div id="pane-free" hidden>
+      <label for="pick-bot">Opponent</label>
+      <select id="pick-bot"></select>
+      <p class="tiny" id="pick-blurb"></p>
+      <label for="pick-style">Opponent's style</label>
+      <select id="pick-style">
+        <option value="steady">Steady</option>
+        <option value="tricky">Plays for cheap tricks</option>
+      </select>
+      <label for="pick-clock">Clock</label>
+      <select id="pick-clock">
+        <option value="0">No clock</option>
+        <option value="15">15 minutes each</option>
+        <option value="10">10 minutes each</option>
+        <option value="5">5 minutes each</option>
+        <option value="3">3 minutes each</option>
+      </select>
+      <label for="pick-color">Play as</label>
+      <select id="pick-color">
+        <option value="w">White</option>
+        <option value="b">Black</option>
+        <option value="r">Random</option>
+      </select>
+      <p class="tiny">Any bot, unlimited hints and take-backs. Free games do not count toward your plan, but your mistakes are still saved for review. Ratings are this site's own rough labels.</p>
+    </div>
+    <div class="row">
+      <button id="pick-start" class="accent">Start</button>
+      <button id="pick-cancel">Cancel</button>
+    </div>
+    <button id="pick-person" class="link" type="button">Play another person instead</button>
+  </div>
+</div>
+
+<div id="rival-modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rival-title">
+    <h2 id="rival-title">Play another person</h2>
+    <p class="tiny">The coach stays silent during the game and gives no hints: that would not be fair to your opponent. Afterwards he goes through it with you as usual.</p>
+    <label for="rival-me">Your name</label>
+    <input id="rival-me" type="text" maxlength="24" autocomplete="nickname" placeholder="You">
+    <label for="rival-them">On this device: their name</label>
+    <input id="rival-them" type="text" maxlength="24" autocomplete="off" placeholder="Player 2">
+    <div class="row"><button id="rival-here" class="accent">Two players on this device</button></div>
+    <div id="rival-online" hidden>
+      <hr>
+      <p class="lead">Someone somewhere else</p>
+      <label for="rival-color">I play</label>
+      <select id="rival-color">
+        <option value="w">White</option>
+        <option value="b">Black</option>
+        <option value="r">Random</option>
+      </select>
+      <div class="row"><button id="rival-seek" class="accent">Find an opponent online</button><button id="seek-stop" hidden>Stop looking</button></div>
+      <p id="seek-state" class="tiny" role="status"></p>
+      <p class="lead">Or a friend, by invite link</p>
+      <div class="row"><button id="rival-invite">Create an invite link</button></div>
+      <div id="rival-link" hidden>
+        <div class="row"><input id="rival-url" type="text" readonly aria-label="Invite link"><button id="rival-copy">Copy</button></div>
+        <p id="rival-state" class="tiny" role="status"></p>
+      </div>
+    </div>
+    <div class="row"><button id="rival-cancel">Close</button></div>
+  </div>
+</div>
+<div id="import-modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <h2 id="import-title">Review games you played</h2>
+    <p class="tiny">Paste the moves of a finished game, or of several: PGN, or plain moves like "1. e4 e5 2. Nf3". I go through every one of your moves, mark the ones that cost you and the ones that were strong, and keep the games in Review. Finished games only: using this on a game still being played is cheating.</p>
+    <textarea id="import-text" rows="6" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bc4 ..." spellcheck="false" aria-label="The moves of your games"></textarea>
+    <div class="row">
+      <label class="tiny" for="import-file">Or a PGN file:</label>
+      <input id="import-file" type="file" accept=".pgn,.txt,text/plain">
+    </div>
+    <label for="import-color">I played</label>
+    <select id="import-color">
+      <option value="w">White</option>
+      <option value="b">Black</option>
+    </select>
+    <p id="import-error" class="tiny error" role="alert"></p>
+    <div class="row">
+      <button id="import-start" class="accent">Review</button>
+      <button id="import-cancel">Cancel</button>
+    </div>
+    <hr>
+    <p class="tiny"><b>From Chess.com.</b> Type your username there and I list your latest finished games. This uses the public data service Chess.com offers; this trainer is not affiliated with Chess.com.</p>
+    <div class="row">
+      <input id="cc-user" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your Chess.com username" aria-label="Your Chess.com username">
+      <button id="cc-get">Get my latest games</button>
+    </div>
+    <div id="cc-list"></div>
+  </div>
+</div>
+
+<script>
+// Keeps a copy of every file on this device, so the trainer opens with no internet.
+window.__offline = 'unsupported';
+if ('serviceWorker' in navigator) {
+  window.__offline = 'pending';
+  navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    window.__offline = 'ready';
+    document.dispatchEvent(new Event('offline-ready'));
+  }).catch(function () { window.__offline = 'failed'; });
+}
+</script>
+<script src="js/site-config.js"></script>
+<script type="module" src="assets/app.js"></script>
+<script>
+// If the chess libraries never arrive, say so instead of showing an empty board.
+setTimeout(function () {
+  if (window.__trainer) return;
+  var log = document.getElementById('log');
+  var box = document.createElement('div');
+  box.className = 'msg bad';
+  box.textContent = 'The trainer did not finish loading. Reload the page; the first visit needs internet.';
+  log.appendChild(box);
+}, 20000);
+</script>
+</body>
+</html>
