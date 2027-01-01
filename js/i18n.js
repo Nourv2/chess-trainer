@@ -46,8 +46,10 @@ async function freshen() {
     const workers = g.navigator && g.navigator.serviceWorker ? await g.navigator.serviceWorker.getRegistrations() : [];
     for (const w of workers) await w.unregister();
     await Promise.all(files.map((f) => g.fetch(f, { cache: 'reload' })));
-    g.location.reload();
-    await new Promise(() => {}); // nothing is drawn in the wrong language while the page starts again
+    // Outside this module: Safari does not start again while a module is still waiting for something. The short wait only
+    // keeps the wrong language from flashing up; whatever happens, the page then goes on.
+    setTimeout(() => g.location.reload(), 0);
+    await new Promise((done) => { setTimeout(done, 1500); });
   } catch { /* no network or no storage: English it is */ }
 }
 export const rtl = Boolean(mod && mod.rtl);
