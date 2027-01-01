@@ -35,7 +35,9 @@ export function lookCard() {
     const pick = el('select'); pick.id = 'pick-lang';
     for (const code of READY) { const o = el('option', '', LANGS[code]); o.value = code; o.lang = code; pick.append(o); }
     pick.value = lang;
-    pick.addEventListener('change', async () => { app.store.save('profile'); if (app.store.flush) await app.store.flush(); setLang(pick.value); });
+    pick.addEventListener('change', async () => { const to = pick.value; app.store.save('profile'); // a slow connection must not hold the choice back
+      try { if (app.store.flush) await Promise.race([app.store.flush(), new Promise((r) => setTimeout(r, 2500))]); } catch { /* kept on this device, sent later */ }
+      setLang(to); });
     row.append(' ', pick); card.append(row);
   }
   const theme = el('div', 'seg3'); theme.setAttribute('role', 'group'); theme.setAttribute('aria-label', T('Light or dark'));

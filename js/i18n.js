@@ -27,7 +27,29 @@ function pick() {
 export const lang = pick();
 let mod = null;
 const CATALOGUES = { ar: () => import('./lang/ar.js'), fr: () => import('./lang/fr.js'), es: () => import('./lang/es.js') };
-if (CATALOGUES[lang]) { try { mod = await CATALOGUES[lang](); } catch { mod = null; } }
+if (CATALOGUES[lang]) { try { mod = await CATALOGUES[lang](); } catch { mod = null; await freshen(); } }
+
+// A catalogue that is not there means that this device holds an older copy of the program than the site does: its files
+// have other names now. The program is then fetched anew, past every cache, and the page starts again; once per visit.
+// With no network nothing is thrown away: the page carries on in English.
+async function freshen() {
+  const g = globalThis; const MARK = 'chess-trainer-freshened';
+  if (!g.document || !g.location || !g.fetch) return;
+  try {
+    if (g.sessionStorage.getItem(MARK) === lang) return;
+    const entry = g.document.querySelector('script[type="module"][src]');
+    const files = [g.location.href.split('#')[0], ...(entry ? [entry.src] : [])];
+    const got = await Promise.all(files.map((f) => g.fetch(f, { cache: 'reload' })));
+    if (!got.every((r) => r.ok)) return;
+    g.sessionStorage.setItem(MARK, lang);
+    if (g.caches) for (const k of await g.caches.keys()) if (k.startsWith('chess-trainer-')) await g.caches.delete(k);
+    const workers = g.navigator && g.navigator.serviceWorker ? await g.navigator.serviceWorker.getRegistrations() : [];
+    for (const w of workers) await w.unregister();
+    await Promise.all(files.map((f) => g.fetch(f, { cache: 'reload' })));
+    g.location.reload();
+    await new Promise(() => {}); // nothing is drawn in the wrong language while the page starts again
+  } catch { /* no network or no storage: English it is */ }
+}
 export const rtl = Boolean(mod && mod.rtl);
 const CAT = mod ? mod.catalog : null;
 export const missing = new Set();
