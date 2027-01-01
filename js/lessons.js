@@ -695,6 +695,16 @@ export function cards(l, profile = null, again = false) {
   const some = Array.from({ length: n }, (_, i) => pool[(from + i) % pool.length]).sort((a, b) => a.r - b.r);
   return some.map((p) => ({ id: `x${p.id}`, fen: p.fen, best: p.line.split(' ')[0], line: p.line, prompt: l.prompt, puzzle: true, task: l.id, ...(p.last ? { last: p.last, threat: p.threat, mates: Boolean(p.mates) } : {}) }));
 }
+// Positions from lessons he has learned before, put between the new ones without saying where they come from.
+// Telling ideas apart is half of using them. old: learned on an earlier day.
+export function mixed(l, profile, n = 2, now = Date.now(), rnd = Math.random) {
+  const done = state(profile).done;
+  const from = LESSONS.filter((x) => x.id !== l.id && x.set !== l.set && !x.judge && !x.tasks && done[x.id] && done[x.id].ok && (SETS[x.set] || []).some((p) => !p.last));
+  return from.map((x) => ({ x, k: rnd() })).sort((a, b) => a.k - b.k).slice(0, n).map(({ x }) => {
+    const pool = SETS[x.set].filter((p) => !p.last); const p = pool[Math.floor(rnd() * pool.length)];
+    return { id: `x${p.id}`, fen: p.fen, best: p.line.split(' ')[0], line: p.line, puzzle: true, mix: x.title, old: Course.dayOf(done[x.id].t) !== Course.dayOf(now) };
+  });
+}
 export const exampleOf = (l) => (l.demo || l.judge ? null : (SETS[l.set] || [])[0] || null);
 
 /* ================= where he stands ================= */

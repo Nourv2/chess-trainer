@@ -20,6 +20,7 @@ import { glow, sound } from '../core/sound.js';
 import { app } from '../core/state.js';
 import { $, mateAgainst, mateFor, sleep } from '../core/util.js';
 import { clockText, renderClock } from './clock.js';
+import { guessFirst } from './guess.js';
 import { materialGrade, missedMate } from './judge.js';
 import { bestFactsOf, factsOf } from './live.js';
 import { newGame, preferSimple } from './loop.js';
@@ -231,6 +232,11 @@ export async function endGame(g, opts = {}) {
 
   if (deep.cleared) lines.splice(2, 0, deep.cleared === 1 ? T('On a second look, one move I flagged during the game was fine after all, so it is not counted.') : T`On a second look, ${deep.cleared} moves I flagged during the game were fine after all, so they are not counted.`);
   if (g.clock) lines.push(T`Clock: you had ${clockText(g.clock[g.human])} left.`);
+  if (!g.free && !g.rival) {
+    const said = await guessFirst(g, title);
+    if (g !== app.game || app.mode !== 'game') return;
+    if (said) lines.splice(1, 0, said);
+  }
   lines.push(TALK_HINT);
   if (adapt.reason) lines.push(adapt.reason);
   if (advanced) lines.push(advanced > Plan.STAGES.length ? T('You have passed every stage. Time to play people.') : T`Stage passed. You are now on stage ${advanced}: ${Plan.STAGES[advanced - 1].title}.`);

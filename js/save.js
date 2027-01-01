@@ -46,7 +46,7 @@ export async function pack(save) {
 const isObj = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
 // The learner's record with every field in the shape the trainer expects. A field that is something else (a damaged
 // copy, a text edited by hand) is dropped, and the trainer starts that part afresh instead of failing on it.
-const OBJ = ['settings', 'famous', 'reviews', 'drills', 'course', 'path', 'openings', 'puzzles', 'lessons', 'skills', 'today', 'focusTheme', 'deep', 'arena', 'learn', 'weeks', 'punish', 'daily'];
+const OBJ = ['settings', 'famous', 'reviews', 'drills', 'course', 'path', 'openings', 'puzzles', 'lessons', 'skills', 'today', 'focusTheme', 'deep', 'arena', 'learn', 'weeks', 'punish', 'daily', 'keep'];
 const INNER = {
   course: { obj: ['passed', 'recent', 'skip', 'minis', 'openings', 'review', 'warm', 'lineSeen', 'planSeen', 'deep'], arr: [] },
   path: { obj: ['done', 'seen'], arr: ['checks', 'log'] },

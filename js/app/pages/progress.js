@@ -2,6 +2,7 @@
 
 import * as Coach from '../../coach.js';
 import { L as W, t as T } from '../../i18n.js';
+import * as Keep from '../../keep.js';
 import * as Playout from '../../playout.js';
 import * as Progress from '../../progress.js';
 import { THEMES } from '../../puzzles.js';
@@ -48,6 +49,16 @@ function ratingCards(weeks) {
   add(T('Your rating in the games you bring in'), (app.data.profile.ratings || []).slice(-60).map(([t, r]) => ({ label: dayText(t), value: r })));
   add(T('Your puzzle rating'), weeks.filter((w) => w.puzzle !== null).map((w) => ({ label: dayText(noon(w.week)), value: w.puzzle })));
   return out;
+}
+
+// Right again after days: the one number that says whether something was learned or only done.
+function keptCard() {
+  const k = Keep.lately(app.data.profile);
+  const card = el('div', 'card'); card.append(el('h2', '', T('What has stuck')));
+  if (k.share === null) { card.append(el('p', '', T('When something you got right comes back days later, I count whether you still know it. That is what learning is. A few more and the number appears here.'))); return card; }
+  const tiles = el('div', 'tiles'); const d = el('div', 'tile'); d.append(el('b', '', `${Math.round(k.share * 100)}%`), el('span', '', T('still right, days later'))); tiles.append(d);
+  card.append(tiles, el('p', '', k.share >= 0.8 ? T('That is solid. New lessons can come.') : k.share >= 0.6 ? T('Normal. What you missed comes back sooner.') : T('A lot is slipping away again. Do the look backs before new lessons for a while.')), el('p', 'tiny', T`${k.right} of ${k.asked} in the last weeks.`));
+  return card;
 }
 
 const WAY = { better: ['\u2193', () => T('going down')], worse: ['\u2191', () => T('going up')], same: ['=', () => T('no change')] };
@@ -108,5 +119,5 @@ export function progressBlocks() {
   Progress.remember(app.data.profile, app.data.games.list);
   const weeks = Progress.weekly(app.data.profile);
   const back = el('button', 'link back-link', T('Back to your games')); back.addEventListener('click', () => { location.hash = 'games'; });
-  return [back, pageHead(T('Your progress'), T('Whether you are getting better, and what still costs you games.')), slipsCard(weeks), trendCard(), lossesCard(), timeCard(), ...ratingCards(weeks)].filter(Boolean);
+  return [back, pageHead(T('Your progress'), T('Whether you are getting better, and what still costs you games.')), slipsCard(weeks), keptCard(), trendCard(), lossesCard(), timeCard(), ...ratingCards(weeks)].filter(Boolean);
 }

@@ -18,3 +18,7 @@ loads. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it is built. `npm install
 
 GPL-3.0. It uses chessground and Stockfish (GPL-3.0), chess.js (BSD-2-Clause) and PeerJS (MIT). Puzzles, opening names and
 game statistics come from the open Lichess database (CC0). Details: [licenses/NOTICE.txt](licenses/NOTICE.txt).
+
+## How it teaches
+
+The method and the studies behind it: [LEARNING.md](LEARNING.md).

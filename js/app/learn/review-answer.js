@@ -4,6 +4,7 @@ import { NAME, moveFacts } from '../../analysis.js';
 import * as Coach from '../../coach.js';
 import * as Course from '../../course.js';
 import { L as W, t as T } from '../../i18n.js';
+import * as Keep from '../../keep.js';
 import { Chess } from '../../lib.js';
 import * as Plan from '../../plan.js';
 import { THEMES } from '../../puzzles.js';
@@ -25,7 +26,7 @@ import { dailyDone, dailyOver, dailyRest } from './daily.js';
 import { famousFound, famousPlay, famousRun } from './famous.js';
 import { finishLesson } from './lesson.js';
 import { nextStep, runNextStep } from './next-step.js';
-import { answerActions, keepAnswer, lessonAfter, lessonReveal, loadCard, setMode, showWhy, threatLine } from './review.js';
+import { answerActions, keepAnswer, lessonAfter, lessonReveal, loadCard, scored, setMode, showWhy, threatLine } from './review.js';
 import { noteDay } from '../pages/home.js';
 import { refreshChrome } from '../router.js';
 
@@ -63,12 +64,11 @@ function tapWhy(card) {
   return [direct ? T`Their ${NAME[by.type]} on ${card.last.slice(2, 4)} attacks ${p}.` : T`The move opened a line, and now ${p} is under attack.`, T('After every move of theirs, ask this before you look for your own move.')];
 }
 
-export async function askCard(r, card, at, total) {
+export async function askCard(r, card, title) {
   r.done = true; // the board only shows; the answer is a tap or a button
   r.asked = {}; // a question is open: the buttons for a hint and for stopping stay
   syncBoard();
   const here = () => r === app.review && r.card === card;
-  const title = T`Exercise ${at} of ${total}: ${r.lesson.title}`;
   const f = card.mv ? moveFacts(card.fen, card.mv) : null;
   const finish = (ok) => {
     if (!here() || !r.asked) return;
@@ -190,9 +190,20 @@ export const ofPuzzles = (r) => ['puzzles', 'rated', 'rush', 'again', 'famous'].
 export function missedCard(r) {
   if (r && r === app.review && !r.done && !r.asked && r.card && !r.card.arena && r.source !== 'famous' && (r.attempts || r.hintRung)) finishCard(false);
 }
+// A position he missed comes back at the end of the same set, once the others have pushed it out of his mind.
+function comeBack(r) {
+  const c = r.card;
+  if (c.again || r.i + 1 >= r.queue.length || r.queue.filter((x) => x.again).length >= 3) return;
+  r.queue.push({ ...c, again: true, orig: c });
+}
+
 export function finishCard(correct) {
   noteDay();
   if (app.review.card.lesson) return; // the lesson's example is not scored
+  if (!correct) comeBack(app.review);
+  const was = app.review.card;
+  if (was.again) { if (correct && was.orig.due) { was.orig.due = Date.now() + 86400000; app.store.save('deck'); } return; } // found after all: the next look is tomorrow
+  if (was.mix) { if (was.old) Keep.note(app.data.profile, 1, correct ? 1 : 0); app.store.save('profile'); return; }
   if (correct) app.review.right += 1;
   if (app.review.source === 'lesson') {
     app.review.did = (app.review.did || 0) + 1;
@@ -210,7 +221,7 @@ export function finishCard(correct) {
     tally[app.review.card.id] = [was[0] + 1, was[1] + (correct ? 1 : 0), day];
     if (app.review.card.tag && !repeat) { const before = Course.current(app.data.profile); const had = stepsPassed(); Course.recordTheme(app.data.profile, app.review.card.tag, correct); coursePassed(before, [], had); }
     if (repeat) app.review.repeats = (app.review.repeats || 0) + 1;
-    if (app.review.warm && app.review.card.tag) { Course.recordWarm(app.data.profile, app.review.card.tag, correct); if (!correct) app.review.missed = [...(app.review.missed || []), THEMES[app.review.card.tag].title.toLowerCase()]; }
+    if (app.review.warm && app.review.card.tag) { if (((Course.state(app.data.profile).review[app.review.card.tag] || {}).n ?? -1) >= 0) Keep.note(app.data.profile, 1, correct ? 1 : 0); Course.recordWarm(app.data.profile, app.review.card.tag, correct); if (!correct) app.review.missed = [...(app.review.missed || []), THEMES[app.review.card.tag].title.toLowerCase()]; }
     Plan.today(app.data.profile).puzzles += 1;
     Plan.maybeAdvance(app.data);
     app.store.save('profile');
@@ -218,6 +229,7 @@ export function finishCard(correct) {
     return;
   }
   if (app.review.source !== 'deck') return;
+  if (app.review.card.step >= 0) Keep.note(app.data.profile, 1, correct ? 1 : 0);
   Plan.schedule(app.review.card, correct);
   app.data.profile.reviews.seen += 1;
   if (correct) app.data.profile.reviews.right += 1;
@@ -272,14 +284,14 @@ export function exitReview(finished) {
     setStatus(app.game.over ? T('Game over') : app.game.chess.turn() === app.game.human ? T('Your move') : T`${app.game.bot.name} is thinking`);
   } else {
     $('top-name').textContent = was ? T('Puzzles') : T('No game yet');
-    setStatus(finished && was ? T`${was.right} of ${was.queue.filter((c) => !c.lesson).length}` : '');
+    setStatus(finished && was ? T`${was.right} of ${was.queue.filter(scored).length}` : '');
   }
   syncBoard(); renderMoves();
   const playing = app.game && !app.game.over;
   const puzzles = was && was.source === 'puzzles';
   const lines = [];
   if (was && was.passed) lines.push(T`Step passed: ${was.passed}.`);
-  if (finished && was) lines.push(T`${was.right} of ${was.queue.filter((c) => !c.lesson).length} solved first try.`);
+  if (finished && was) lines.push(T`${was.right} of ${was.queue.filter(scored).length} solved first try.`);
   if (finished && puzzles && !was.warm && !was.passed) {
     // Where the step he is on stands now, and how far the pass mark is.
     const step = Course.current(app.data.profile);

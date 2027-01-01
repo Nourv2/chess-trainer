@@ -1,18 +1,18 @@
 // Keeps every file of the trainer on this device, so it opens with no network.
 // A new version of the site has a new VERSION: it is fetched in the background and used from the next visit.
 
-const VERSION = '3a1c75545e2e';
+const VERSION = '656871c0fefa';
 const CACHE = `chess-trainer-${VERSION}`;
 const FILES = [
   "./",
   "assets/app.css",
   "assets/app.js",
-  "assets/ar-6BDNUZRP.js",
-  "assets/chunk-MR7VKLOG.js",
+  "assets/ar-W5FD6UQJ.js",
+  "assets/chunk-FGRIHJAB.js",
   "assets/chunk-WOT6VMZA.js",
-  "assets/es-MV5NP5R5.js",
-  "assets/fr-V63RGSII.js",
-  "assets/games-I3YNUAU5.js",
+  "assets/es-DKA2KIHP.js",
+  "assets/fr-MSMSVG2Z.js",
+  "assets/games-TO6MEVDZ.js",
   "assets/openings-data-TSTS73WH.js",
   "assets/pack-BUOOTFDS.js",
   "assets/replies-QD7OEIYY.js",

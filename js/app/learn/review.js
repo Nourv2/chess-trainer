@@ -20,6 +20,7 @@ import { sound } from '../core/sound.js';
 import { app } from '../core/state.js';
 import { $, mateAgainst, mateFor, side } from '../core/util.js';
 import { analyse } from '../game/loop.js';
+import { askAny } from './any.js';
 import { bankRush, onArenaMove } from './arena-run.js';
 import { onFamousMove } from './famous.js';
 import { startPlayout } from './playout-run.js';
@@ -77,6 +78,9 @@ export function startTheme(theme, withLesson) {
   startReview([...(first ? [first] : []), ...list.map((p) => puzzleCard(p, false))], 'puzzles', note);
 }
 
+// What counts in a set: not its example, not a position that comes back, not one from an earlier lesson.
+export const scored = (c) => !c.lesson && !c.intro && !c.again && !c.mix;
+
 export function startReview(cards, source, note = '') {
   if (!cards.length) return;
   location.hash = source === 'deck' ? 'review' : source === 'puzzles' ? 'puzzles' : 'play';
@@ -92,6 +96,7 @@ export function startReview(cards, source, note = '') {
 export function loadCard() {
   const card = app.review.queue[app.review.i];
   app.review.card = card; app.review.chess = new Chess(card.fen); app.review.you = app.review.chess.turn();
+  app.review.first = null; app.review.asked = null;
   app.review.attempts = 0; app.review.done = Boolean(card.lesson); app.review.hintRung = 0; app.review.ladder = null; app.review.answer = null; app.review.landed = false;
   clearDock();
   app.pinged = [];
@@ -99,25 +104,31 @@ export function loadCard() {
   app.orientation = side(app.review.you);
   $('verdict').replaceChildren();
   const sideName = W.side(app.review.you);
-  const total = app.review.queue.filter((c) => !c.lesson && !c.intro).length;
-  const at = app.review.queue.slice(0, app.review.i + 1).filter((c) => !c.lesson && !c.intro).length;
+  const total = app.review.queue.filter(scored).length;
+  const at = app.review.queue.slice(0, app.review.i + 1).filter(scored).length;
+  const aside = card.again ? T('Once more') : card.mix ? T('Something from before') : '';
   $('top-name').textContent = card.lesson || card.task ? T('Lesson') : card.puzzle ? T('Puzzles') : T('From your games');
-  setStatus(card.lesson ? T('New idea') : T`${at} of ${total}`);
+  setStatus(card.lesson ? T('New idea') : aside || T`${at} of ${total}`);
   setShapes([], []);
   if (card.lesson) {
     showLesson(app.review, card);
+  } else if (card.any) {
+    askAny(app.review, card, aside || T`Position ${at} of ${total}`);
+    return;
+  } else if (card.mix) {
+    say({ title: aside, lines: [T`Find the best move for ${sideName}. I am not saying which idea it is.`, app.review.chess.isCheck() ? T('You are in check.') : ''] });
   } else if (card.ask) {
     syncBoard();
-    askCard(app.review, card, at, total);
+    askCard(app.review, card, aside || T`Exercise ${at} of ${total}: ${app.review.lesson.title}`);
     return;
   } else if (card.task) {
-    say({ title: T`Exercise ${at} of ${total}: ${app.review.lesson.title}`, lines: [app.review.chess.isCheck() ? T('You are in check.') : '', `${card.prompt} ${T`You play ${sideName}.`}`] });
+    say({ title: aside || T`Exercise ${at} of ${total}: ${app.review.lesson.title}`, lines: [app.review.chess.isCheck() ? T('You are in check.') : '', `${card.prompt} ${T`You play ${sideName}.`}`] });
     if (card.last) showLast(app.review, card);
   } else if (card.puzzle) {
     const theme = THEMES[card.tag];
-    say({ title: `${T`Puzzle ${at} of ${total}`}${card.mixed ? '' : `: ${theme.title}`}`, lines: [card.mixed ? T`Find the best move for ${sideName}. I am not saying which idea it is.` : `${theme.prompt} ${T`${sideName} to move.`}`, app.review.chess.isCheck() ? T('You are in check.') : '', ...(at === 1 && app.review.note ? [app.review.note] : [])] });
+    say({ title: `${aside || T`Puzzle ${at} of ${total}`}${card.mixed ? '' : `: ${theme.title}`}`, lines: [card.mixed ? T`Find the best move for ${sideName}. I am not saying which idea it is.` : `${theme.prompt} ${T`${sideName} to move.`}`, app.review.chess.isCheck() ? T('You are in check.') : '', ...(at === 1 && app.review.note ? [app.review.note] : [])] });
   } else {
-    say({ title: T`Position ${at} of ${total}: ${Coach.TAG_LABEL[card.tag] || T('A slip')}`, lines: [card.played ? T`You played ${card.played} here. Find a better move for ${sideName}.` : T`You missed this one in a lesson. Find the best move for ${sideName}.`] });
+    say({ title: `${aside || T`Position ${at} of ${total}`}: ${Coach.TAG_LABEL[card.tag] || T('A slip')}`, lines: [card.played ? T`You played ${card.played} here. Find a better move for ${sideName}.` : T`You missed this one in a lesson. Find the best move for ${sideName}.`] });
   }
   syncBoard();
 }
@@ -142,16 +153,18 @@ function showLesson(r, card) {
   const marks = lead && lead.fen === card.fen ? lead.shapes : [];
   say({
     title: T`New idea: ${L.concept.name}`, concept: card.lesson,
-    lines: [L.concept.plain, T`How to spot it: ${L.concept.spot}`],
-    shapes: marks,
+    lines: [T('Try it before I explain anything. A wrong move is fine here, and nothing counts.')],
     actions: [
-      { label: T('Show me'), primary: true, fn: (b, row) => { lock(row); lessonReveal(r, card); } },
-      { label: T('Let me try it'), fn: (b, row) => {
+      { label: T('Let me try it'), primary: true, fn: (b, row) => {
         lock(row);
         r.done = false; // the board is live from here: the learner plays the move
         syncBoard();
         say({ tone: 'quiz', title: T`Example: ${sideName} to move`, lines: [T`${THEMES[card.lesson].prompt} Play it on the board.`], shapes: marks,
           actions: [{ label: T('Show me instead'), fn: (b2, row2) => { lock(row2); lessonReveal(r, card); } }] });
+      } },
+      { label: T('Explain it first'), fn: (b, row) => {
+        lock(row);
+        say({ lines: [L.concept.plain, T`How to spot it: ${L.concept.spot}`], shapes: marks, concept: card.lesson, actions: [{ label: T('Show me'), primary: true, fn: (b2, row2) => { lock(row2); r.told = true; lessonReveal(r, card); } }] });
       } },
       { label: T('I know this'), fn: (b, row) => lessonDone(card, row) },
     ],
@@ -170,7 +183,7 @@ export function lessonAfter(r, card, extra = []) {
   const L = Teach.lesson(card.lesson);
   const left = r.queue.length - r.i - 1;
   say({
-    lines: [left ? T`That is the whole idea. Now you: ${left} more position${left === 1 ? '' : 's'}.` : T('That is the whole idea.')], ask: L.concept.ask,
+    lines: [...(r.told ? [] : [L.concept.plain, T`How to spot it: ${L.concept.spot}`]), left ? T`That is the whole idea. Now you: ${left} more position${left === 1 ? '' : 's'}.` : T('That is the whole idea.')], ask: L.concept.ask,
     actions: [...extra, { label: left ? T('My turn') : T('Done'), primary: true, fn: (b, row) => lessonDone(card, row) }],
   });
 }
@@ -271,8 +284,9 @@ export async function onReviewMove(mv) {
   if (r.source === 'famous') { onFamousMove(r, mv); return; }
   if (r.card.arena) { onArenaMove(r, mv); return; }
   const card = r.card;
-  const facts = moveFacts(card.fen, mv);
+  const facts = moveFacts(card.fen || r.chess.fen(), mv);
   if (!facts) { syncBoard(); return; }
+  if (r.first) { r.first(facts); return; }
   if (card.only) { onTaskMove(r, card, facts, mv); return; }
   let pre;
   try { pre = await r.pre; } catch { syncBoard(); return; }

@@ -69,7 +69,7 @@ export function pick(pack, { want, tags = '', skip = new Set() }, rnd = Math.ran
   }
   return [...from].sort((a, b) => Math.abs(a.r - want) - Math.abs(b.r - want))[Math.floor(rnd() * Math.min(5, from.length))];
 }
-export const wanted = (profile) => state(profile).r - 40;
+export const wanted = (profile) => state(profile).r - 150;
 
 /* ---------- the rush ---------- */
 

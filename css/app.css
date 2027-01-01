@@ -927,3 +927,4 @@ button.action{align-content:center}
 .daily-parts .done .tick{border-color:var(--good);color:var(--good)}.daily-parts .done{color:var(--muted)}
 [dir="rtl"] .daily-parts,[dir="rtl"] .trend{padding:0;margin-inline:0}
 #daily-go{min-height:48px;font-size:17px;width:100%;max-width:420px}
+#method-card .report-list b{display:block}#method-card .report-list{margin-top:12px}

@@ -4,6 +4,7 @@ import { NAME, captureNet, hanging, mateThreats } from '../analysis.js';
 import * as Coach from '../coach.js';
 import * as Course from '../course.js';
 import * as Depth from '../depth.js';
+import * as Keep from '../keep.js';
 import * as Path from '../lessons.js';
 import { Chess } from '../lib.js';
 import * as Openings from '../openings.js';
@@ -23,6 +24,7 @@ import { app } from './core/state.js';
 import { importGame, importMany, openImport } from './game/import.js';
 import { analyse, newGame, startHumanTurn } from './game/loop.js';
 import { openRival } from './game/rival.js';
+import { startAny } from './learn/any.js';
 import { pickLevel, runCheckup } from './learn/checkup.js';
 import { runCourse } from './learn/course-run.js';
 import { startDaily } from './learn/daily.js';
@@ -85,7 +87,7 @@ window.__trainer = {
       captures: moves.filter((m) => m.captured).map((m) => ({ san: m.san, takes: NAME[m.captured], net: captureNet(fen, m.from + m.to + (m.promotion || '')) })),
     };
   },
-  startPlayout, startPunish, startDaily, Playout, Progress, Punish, Timing,
+  startAny, Keep, startPlayout, startPunish, startDaily, Playout, Progress, Punish, Timing,
   startLesson, runCheckup, pickLevel, nextStep, Path, analyse, importGame, importMany, openImport, openReport, showFromReport, sound, openRival, set deepTime(ms) { app.deepTime = ms; },
   // Plays every sound once with errors left to surface (sound() itself swallows them), and reports the audio state.
   soundCheck() { for (const k of Object.keys(SOUNDS)) sound(k); return app.audio && app.audio.state;

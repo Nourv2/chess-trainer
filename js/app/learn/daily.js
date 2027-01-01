@@ -1,4 +1,5 @@
-// The daily session: about ten minutes, one button. Warm-up, the weak spot, one piece of opening work.
+// The daily session: about ten minutes, one button. Remember something, learn something, use something.
+// What moves a rating most per hour is a lesson or a look at his own games, so that is the middle part.
 // While it runs, "Next" everywhere leads to its next part (see next-step.js).
 
 import * as Course from '../../course.js';
@@ -11,6 +12,8 @@ import { THEMES } from '../../puzzles.js';
 import * as Teach from '../../teach.js';
 import { app } from '../core/state.js';
 import { el } from '../core/util.js';
+import { anyCards } from './any.js';
+import { startLesson } from './lesson.js';
 import { startPlayout, startPunish } from './playout-run.js';
 import { startPuzzles, startReview } from './review.js';
 import { startDepth } from '../openings/depth-run.js';
@@ -35,13 +38,21 @@ function weakTheme() {
   const f = Plan.focus(app.data.games.list); const t = f && Teach.conceptOfTag(f.tag);
   return THEMES[t] ? t : 'fork';
 }
+// His own mistakes and a new lesson take turns when there is both.
+function lessonToday() {
+  const next = app.data.profile.level ? Path.upcoming(app.data.profile).find((e) => e.lesson) : null;
+  return next ? next.lesson : null;
+}
+const own = () => Plan.dueCards(app.data.deck.cards).length >= 3 && (today().days % 2 === 0 || !lessonToday());
+// An opening every other day; in between, a position of his own or a mistake to punish.
 function openingToday() {
+  if (today().days % 2) return null;
   const { picks } = Course.choice(app.data.profile);
-  return picks.length ? picks[today().days % picks.length] : null;
+  return picks.length ? picks[(today().days / 2) % picks.length] : null;
 }
 const WHAT = {
-  warm: () => T('Warm-up: five quick positions'),
-  weak: () => (Plan.dueCards(app.data.deck.cards).length >= 3 ? T('Your weak spot: mistakes from your own games') : T`Your weak spot: ${THEMES[weakTheme()].title.toLowerCase()}`),
+  warm: () => T('Remember: five positions, and some hold nothing'),
+  weak: () => (own() ? T('Learn: mistakes from your own games') : lessonToday() ? T`Learn: ${lessonToday().title}` : T`Your weak spot: ${THEMES[weakTheme()].title.toLowerCase()}`),
   play: () => {
     const id = openingToday();
     if (id) return T`One run in your opening: ${Course.opening(id).title}`;
@@ -49,11 +60,18 @@ const WHAT = {
   },
 };
 const RUN = {
-  warm: () => startPuzzles(Plan.pickPuzzles(app.data.profile, { themes: EASY, n: 5 }), true),
+  warm: () => {
+    // What is due from the steps he has passed comes first; it then counts as the day's warm-up.
+    const due = Course.warmupLeft(app.data.profile); const themes = due ? due.themes.slice(0, 3) : [];
+    const ideas = themes.map((theme) => Plan.pickPuzzles(app.data.profile, { theme, n: 1 })[0]).filter(Boolean);
+    const more = ideas.length < 3 ? Plan.pickPuzzles(app.data.profile, { themes: EASY, n: 3 - ideas.length, exclude: new Set(ideas.map((p) => p.id)) }) : [];
+    startReview(anyCards([...ideas, ...more], 2), 'puzzles');
+    if (ideas.length) app.review.warm = true;
+  },
   weak: () => {
     // His own mistakes of today come first: nothing shows a weak spot better.
-    const due = Plan.dueCards(app.data.deck.cards);
-    if (due.length >= 3) { startReview(due.slice(0, 5), 'deck'); return; }
+    if (own()) { startReview(Plan.dueCards(app.data.deck.cards).slice(0, 5), 'deck'); return; }
+    if (lessonToday()) { startLesson(lessonToday()); return; }
     startPuzzles(Plan.pickPuzzles(app.data.profile, { theme: weakTheme(), n: 5 }), false);
   },
   play: () => {

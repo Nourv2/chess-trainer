@@ -13,6 +13,7 @@ import { realGamesCard, statsCard } from './games.js';
 import { homeBlocks, noticedCard, pageHead, recentGames } from './home.js';
 import { allPassedCard, drillsCard, stageCards, todayCard, wordsCard } from './learn.js';
 import { lookCard } from './look.js';
+import { methodCard } from './method.js';
 import { progressBlocks } from './progress.js';
 import { saveCard } from './save-card.js';
 import { aboutLine, accountCard, coachSettingsCard, legalLinks, problemCard } from './settings.js';
@@ -37,6 +38,7 @@ export function renderPlan() {
     [level ? 'all' : 'learn', stageCards],
     stage > Plan.STAGES.length && ['learn', allPassedCard],
     ['learn', drillsCard],
+    ['learn', methodCard],
     ['learn', wordsCard],
 
     ['games', () => pageHead(T('Your games'), T('Every game you finish is kept here with its report.')), true],

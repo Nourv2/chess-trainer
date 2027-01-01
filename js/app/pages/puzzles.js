@@ -7,6 +7,7 @@ import { PUZZLES, THEMES } from '../../puzzles.js';
 import * as Teach from '../../teach.js';
 import { app } from '../core/state.js';
 import { $, el } from '../core/util.js';
+import { startAny } from '../learn/any.js';
 import { arenaCards } from '../learn/arena-run.js';
 import { punishCard, startPlayout } from '../learn/playout-run.js';
 import { startPuzzles, startTheme } from '../learn/review.js';
@@ -42,7 +43,11 @@ export function renderPuzzles() {
   const fam = el('div', 'card'); const famGo = el('button', '', T('Open')); famGo.addEventListener('click', () => { location.hash = 'famous'; });
   const famRow = el('div', 'row'); famRow.append(famGo);
   fam.append(el('h3', '', T('Famous games')), el('p', '', T('Find the moves the masters found')), famRow);
-  view.append(punishCard(), fam, head);
+  const any = el('div', 'card'); any.id = 'any-card';
+  const anyGo = el('button', 'accent', T('Start')); anyGo.id = 'any-go'; anyGo.addEventListener('click', startAny);
+  const anyRow = el('div', 'row'); anyRow.append(anyGo);
+  any.append(el('h2', '', T('Is there something here?')), el('p', '', T('Eight positions. Some hold something to win, others only look like it. You decide first, as in a real game.')), anyRow);
+  view.append(any, punishCard(), fam, head);
   for (const stage of [1, 2, 3]) {
     const keys = Object.keys(THEMES).filter((k) => THEMES[k].stage === stage && PUZZLES.filter((p) => p.theme === k).length >= 3);
     if (!keys.length) continue;
